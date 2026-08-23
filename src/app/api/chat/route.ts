@@ -1,5 +1,5 @@
 import { GoogleGenerativeAI, SchemaType } from "@google/generative-ai";
-import { NextResponse } from "next/next";
+import { NextResponse } from "next/server";
 
 const SYSTEM_PROMPT = `
 You are "Jeebes", an impeccably polite, witty, concise, and slightly formal digital butler.
@@ -79,7 +79,7 @@ export async function POST(req: Request) {
     };
 
     const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.6-flash",
       systemInstruction: SYSTEM_PROMPT,
       generationConfig: {
         responseMimeType: "application/json",
