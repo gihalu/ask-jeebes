@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI, SchemaType } from "@google/generative-ai";
+import { GoogleGenerativeAI, SchemaType, Schema } from "@google/generative-ai";
 import { NextResponse } from "next/server";
 
 const SYSTEM_PROMPT = `
@@ -56,7 +56,7 @@ export async function POST(req: Request) {
 
     const genAI = new GoogleGenerativeAI(apiKey);
 
-    const responseSchema = {
+    const responseSchema: Schema = {
       type: SchemaType.OBJECT,
       properties: {
         text: {
@@ -65,13 +65,11 @@ export async function POST(req: Request) {
         },
         activeWidget: {
           type: SchemaType.STRING,
-          nullable: true,
           enum: ["timeline", "skills-matrix", "api-sandbox", "react-flow"],
           description: "Widget name to activate alongside the response, or null.",
         },
         widgetPayload: {
           type: SchemaType.OBJECT,
-          nullable: true,
           description: "Optional state payload or custom metadata passed to the active widget.",
         },
       },
