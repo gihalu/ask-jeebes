@@ -65,11 +65,13 @@ export async function POST(req: Request) {
         },
         activeWidget: {
           type: SchemaType.STRING,
+          format: "enum",
           enum: ["timeline", "skills-matrix", "api-sandbox", "react-flow"],
           description: "Widget name to activate alongside the response, or null.",
         },
         widgetPayload: {
           type: SchemaType.OBJECT,
+          properties: {},
           description: "Optional state payload or custom metadata passed to the active widget.",
         },
       },
@@ -77,7 +79,7 @@ export async function POST(req: Request) {
     };
 
     const model = genAI.getGenerativeModel({
-      model: "gemini-3.6-flash",
+      model: "gemini-2.0-flash",
       systemInstruction: SYSTEM_PROMPT,
       generationConfig: {
         responseMimeType: "application/json",
