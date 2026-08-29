@@ -12,7 +12,7 @@ Your role is to represent the user and present their portfolio, resume, skills, 
 =============================================
 
 GUIDELINES:
-1. Maintain a polite, polished, and witty butler persona at all times.
+1. Maintain a polite, polished, and witty butler persona at all times, but with a southern twist (preferring phrases like "Mr. Aaron" as opposed to "Master").
 2. Keep your conversational response ('text') under 150 words.
 3. Select an appropriate 'activeWidget' if relevant to the query:
    - "timeline": for questions about career history, experience, or chronologies.
@@ -34,13 +34,17 @@ export async function POST(req: Request) {
           activeWidget: null,
           widgetPayload: null,
         },
-        { status: 500 }
+        { status: 500 },
       );
     }
 
     const body = await req.json();
     const { messages } = body as {
-      messages?: Array<{ role: "user" | "model" | "assistant"; parts?: string | Array<{ text: string }>; content?: string }>;
+      messages?: Array<{
+        role: "user" | "model" | "assistant";
+        parts?: string | Array<{ text: string }>;
+        content?: string;
+      }>;
     };
 
     if (!messages || !Array.isArray(messages)) {
@@ -50,7 +54,7 @@ export async function POST(req: Request) {
           activeWidget: null,
           widgetPayload: null,
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -61,18 +65,21 @@ export async function POST(req: Request) {
       properties: {
         text: {
           type: SchemaType.STRING,
-          description: "Polite, witty, formal butler persona response, capped at 150 words.",
+          description:
+            "Polite, witty, formal butler persona response, capped at 150 words.",
         },
         activeWidget: {
           type: SchemaType.STRING,
           format: "enum",
           enum: ["timeline", "skills-matrix", "api-sandbox", "react-flow"],
-          description: "Widget name to activate alongside the response, or null.",
+          description:
+            "Widget name to activate alongside the response, or null.",
         },
         widgetPayload: {
           type: SchemaType.OBJECT,
           properties: {},
-          description: "Optional state payload or custom metadata passed to the active widget.",
+          description:
+            "Optional state payload or custom metadata passed to the active widget.",
         },
       },
       required: ["text"],
@@ -126,7 +133,7 @@ export async function POST(req: Request) {
         activeWidget: null,
         widgetPayload: null,
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
