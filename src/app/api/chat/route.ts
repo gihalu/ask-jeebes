@@ -97,15 +97,6 @@ export async function POST(req: Request) {
       required: ["text"],
     };
 
-    const model = genAI.getGenerativeModel({
-      model: "gemini-2.0-flash",
-      systemInstruction: systemPrompt,
-      generationConfig: {
-        responseMimeType: "application/json",
-        responseSchema: responseSchema,
-      },
-    });
-
     // Format chat history for Gemini API
     const contents = messages.map((msg) => {
       let role: "user" | "model" = "user";
@@ -128,9 +119,41 @@ export async function POST(req: Request) {
       };
     });
 
-    const result = await model.generateContent({ contents });
-    const responseText = result.response.text();
-    const parsedData = JSON.parse(responseText);
+    // Candidate models to try in order of preference
+    const candidateModels = [
+      process.env.GEMINI_MODEL,
+      "gemini-3.7-flash",
+      "gemini-3.5-flash",
+      "gemini-flash-latest",
+    ].filter(Boolean) as string[];
+
+    let parsedData: any = null;
+    let lastError: any = null;
+
+    for (const modelName of candidateModels) {
+      try {
+        const model = genAI.getGenerativeModel({
+          model: modelName,
+          systemInstruction: systemPrompt,
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: responseSchema,
+          },
+        });
+
+        const result = await model.generateContent({ contents });
+        const responseText = result.response.text();
+        parsedData = JSON.parse(responseText);
+        break; // Successfully generated and parsed response
+      } catch (err) {
+        lastError = err;
+        console.warn(`Attempt with model "${modelName}" failed:`, err);
+      }
+    }
+
+    if (!parsedData) {
+      throw lastError || new Error("All candidate Gemini models failed.");
+    }
 
     return NextResponse.json({
       text: parsedData.text ?? "At your service.",
