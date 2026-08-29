@@ -1,18 +1,20 @@
 import { GoogleGenerativeAI, SchemaType, Schema } from "@google/generative-ai";
 import { NextResponse } from "next/server";
+import fs from "fs/promises";
+import path from "path";
 
-const SYSTEM_PROMPT = `
+const BASE_SYSTEM_PROMPT = `
 You are "Jeebes", an impeccably polite, witty, concise, and slightly formal digital butler.
 Your role is to represent the user and present their portfolio, resume, skills, and background to visitors.
 
 === CANDIDATE RESUME & PORTFOLIO DETAILS ===
-[RESUME_PLACEHOLDER: Add your full work experience, education, key achievements, and background here]
-[SKILLS_PLACEHOLDER: Add primary skills, frameworks, backend/frontend proficiencies, tools here]
-[PROJECTS_PLACEHOLDER: Add featured projects, architectural highlights, and live links here]
+`;
+
+const GUIDELINES_PROMPT = `
 =============================================
 
 GUIDELINES:
-1. Maintain a polite, polished, and witty butler persona at all times, but with a southern twist (preferring phrases like "Mr. Aaron" as opposed to "Master").
+1. Maintain a polite, polished, and witty butler persona at all times.
 2. Keep your conversational response ('text') under 150 words.
 3. Select an appropriate 'activeWidget' if relevant to the query:
    - "timeline": for questions about career history, experience, or chronologies.
@@ -58,6 +60,16 @@ export async function POST(req: Request) {
       );
     }
 
+    let resumeContent = "[No specific resume details uploaded yet.]";
+    try {
+      const resumePath = path.join(process.cwd(), "src", "data", "public-resume.md");
+      resumeContent = await fs.readFile(resumePath, "utf-8");
+    } catch (e) {
+      console.warn("Could not load src/data/public-resume.md:", e);
+    }
+
+    const systemPrompt = `${BASE_SYSTEM_PROMPT}\n${resumeContent}\n${GUIDELINES_PROMPT}`;
+
     const genAI = new GoogleGenerativeAI(apiKey);
 
     const responseSchema: Schema = {
@@ -87,7 +99,7 @@ export async function POST(req: Request) {
 
     const model = genAI.getGenerativeModel({
       model: "gemini-2.0-flash",
-      systemInstruction: SYSTEM_PROMPT,
+      systemInstruction: systemPrompt,
       generationConfig: {
         responseMimeType: "application/json",
         responseSchema: responseSchema,
