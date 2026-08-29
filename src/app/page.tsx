@@ -9,6 +9,7 @@ import { TimelineWidget } from "@/components/widgets/TimelineWidget";
 import { SkillsMatrixWidget } from "@/components/widgets/SkillsMatrixWidget";
 import { ApiSandboxWidget } from "@/components/widgets/ApiSandboxWidget";
 import { ReactFlowWidget } from "@/components/widgets/ReactFlowWidget";
+import { TieredLoadingIndicator } from "@/components/TieredLoadingIndicator";
 
 interface Message {
   id: string;
@@ -172,9 +173,8 @@ export default function Home() {
 
           {/* Typing State */}
           {isLoading && (
-            <div className="flex items-center gap-2 text-amber-300 text-xs italic font-serif p-2">
-              <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
-              <span>Jeebes is consulting his references...</span>
+            <div className="py-1">
+              <TieredLoadingIndicator />
             </div>
           )}
           <div ref={messagesEndRef} />
