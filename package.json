@@ -19,6 +19,9 @@
     "react-dom": "19.2.8"
   },
   "devDependencies": {
-    "prettier": "^3.5.3"
+    "@types/node": "^26.4.0",
+    "@types/react": "19.2.18",
+    "prettier": "^3.5.3",
+    "typescript": "7.0.2"
   }
 }
