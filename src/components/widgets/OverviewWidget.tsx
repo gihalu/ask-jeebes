@@ -55,7 +55,7 @@ export function OverviewWidget({ onAsk }: OverviewWidgetProps) {
               <button
                 type="button"
                 onClick={() => onAsk(question)}
-                className="rounded-full border border-slate-700 bg-slate-950 px-4 py-2 text-sm text-slate-200 transition-colors hover:border-amber-400/50 hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                className="rounded-full border border-slate-500 bg-slate-950 px-4 py-2 text-sm text-slate-200 transition-colors hover:border-amber-400/50 hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
               >
                 {question}
               </button>

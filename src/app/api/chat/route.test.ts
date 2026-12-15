@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const generateContent = vi.fn();
+const clientOptions = vi.fn();
 
 vi.mock("@google/genai", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@google/genai")>();
@@ -8,11 +9,15 @@ vi.mock("@google/genai", async (importOriginal) => {
     ...actual,
     GoogleGenAI: class {
       models = { generateContent };
+      constructor(options: unknown) {
+        clientOptions(options);
+      }
     },
   };
 });
 
-const { POST } = await import("./route");
+const { POST, candidateModels, GEMINI_API_VERSION, MODEL_TIMEOUT_MS } =
+  await import("./route");
 
 function chatRequest(body: unknown) {
   return new Request("http://localhost/api/chat", {
@@ -26,6 +31,20 @@ const question = {
   messages: [{ role: "user", content: "What's your experience?" }],
 };
 
+describe("candidateModels", () => {
+  it("puts GEMINI_MODEL first and ends on the latest alias", () => {
+    const models = candidateModels("my-model");
+    expect(models[0]).toBe("my-model");
+    expect(models.at(-1)).toBe("gemini-flash-latest");
+  });
+
+  it("ignores a blank override and drops duplicates", () => {
+    expect(candidateModels("  ")).toEqual(candidateModels(undefined));
+    const withDuplicate = candidateModels("gemini-3.6-flash");
+    expect(new Set(withDuplicate).size).toBe(withDuplicate.length);
+  });
+});
+
 describe("POST /api/chat", () => {
   beforeEach(() => {
     vi.stubEnv("GEMINI_API_KEY", "test-key");
@@ -37,6 +56,7 @@ describe("POST /api/chat", () => {
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
     generateContent.mockReset();
+    clientOptions.mockReset();
   });
 
   it("returns the model's reply and a known widget", async () => {
@@ -74,6 +94,33 @@ describe("POST /api/chat", () => {
     expect(response.status).toBe(200);
     expect((await response.json()).text).toBe("Second time lucky.");
     expect(generateContent).toHaveBeenCalledTimes(2);
+  });
+
+  it("calls the v1beta API with a per-model timeout", async () => {
+    generateContent.mockResolvedValue({ text: JSON.stringify({ text: "Hi" }) });
+
+    await POST(chatRequest(question));
+
+    expect(GEMINI_API_VERSION).toBe("v1beta");
+    expect(clientOptions).toHaveBeenCalledWith(
+      expect.objectContaining({
+        apiVersion: "v1beta",
+        httpOptions: { timeout: MODEL_TIMEOUT_MS },
+      }),
+    );
+  });
+
+  it("tries each model in order until one answers", async () => {
+    generateContent
+      .mockRejectedValueOnce(Object.assign(new Error("gone"), { status: 404 }))
+      .mockRejectedValueOnce(Object.assign(new Error("gone"), { status: 404 }))
+      .mockResolvedValueOnce({ text: JSON.stringify({ text: "Found one." }) });
+
+    const response = await POST(chatRequest(question));
+
+    expect(response.status).toBe(200);
+    const tried = generateContent.mock.calls.map(([args]) => args.model);
+    expect(tried).toEqual(candidateModels().slice(0, 3));
   });
 
   it("returns 502 when every model fails", async () => {

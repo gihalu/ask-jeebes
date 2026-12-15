@@ -76,7 +76,7 @@ export function TieredLoadingIndicator() {
     <div className="ml-11 flex max-w-[85%] items-center gap-2.5 rounded-lg border border-amber-400/20 bg-amber-500/5 p-3 font-serif text-sm italic text-amber-200 shadow-sm">
       <Loader2
         aria-hidden
-        className="w-4 h-4 animate-spin text-amber-400 shrink-0"
+        className="w-4 h-4 motion-safe:animate-spin text-amber-400 shrink-0"
       />
       <AnimatePresence mode="wait">
         <motion.span
