@@ -7,7 +7,7 @@ This document is a highly detailed, un-summarized chronological technical knowle
 
 ## Technical Stack Overview
 *   **Languages:** TypeScript (Strict Mode), JavaScript (ES6+), HTML5, CSS3, SCSS, PowerShell, SQL, C#, VB Script, VBA.
-*   **Frontend Ecosystem:** Vue 3 (Composition API, `<script setup>`), Pinia (Setup Stores), Vue 2, Vue Router, Angular (v2-v11), Angular CLI, React (active contract delivery), Svelte (v4/v5), Storybook, Vite, Webpack, single-spa, System.js, Reka UI (Headless), Element Plus.
+*   **Frontend Ecosystem:** Vue 3 (Composition API, `<script setup>`), Pinia (Setup Stores), Vue 2, Vue Router, Angular (v2-v11), Angular CLI, React (active contract delivery), Svelte (v4/v5, prototype only, not shipped to production), Storybook, Vite, Webpack, single-spa, System.js, Reka UI (Headless), Element Plus.
 *   **Backend & APIs:** Nest.js, Node.js, GraphQL, OpenAPI / Swagger, REST APIs, WebSockets, OpenID Connect.
 *   **Databases & Analytics:** PostgreSQL, SQL Server (SSMS), Teradata, MS Access, SSRS Report Builder, Adobe Experience Cloud (Launch, Analytics, Debugger).
 *   **Testing & Quality:** Cypress (E2E testing, mock response mapping), Histoire (Component Playbooks), Vitest, Jest.
@@ -23,7 +23,7 @@ This document is a highly detailed, un-summarized chronological technical knowle
 1.  **Enlighten, a Huntington Ingalls Industries (HII) Company** (September 2021 – Present)
     *   *Role:* Cloud Engineer 4 / Frontend Technical Lead
     *   *Client/Contract:* A U.S. federal government agency
-    *   *Scope:* Lead frontend architecture and team operations across **4 different project teams** (handling up to 2 concurrently). Actively mentor **6 (soon to be 7) developers** (including mid-senior, junior, and automation roles). Maintained a single build that runs compliantly across multiple isolated, high-security network environments.
+    *   *Scope:* Lead frontend architecture and team operations for **one project team building four sub-applications**. Actively mentor developers across experience levels (including mid-senior, junior, and automation roles). Maintained a single build that runs compliantly across multiple isolated, high-security network environments.
 2.  **BMW Financial Services** (2020 – 2021)
     *   *Role:* Senior Software Engineer (External-Facing Customer Applications Team)
     *   *Scope:* Co-architected MFE migrations and Angular component library documented in Storybook.
@@ -363,7 +363,7 @@ This log contains the complete chronological transaction history of Aaron Wagner
 
 *   **Establish Histoire Component Playground and Sandbox**
     *   **Technical Context** : Histoire, component playbooks, Vue 3 Composition API, Vite.
-    *   **The Problem** : Developers often duplicated styling and component structures across the five single-page applications because they lacked a visual sandbox to view, test, and interact with existing UI components in isolation.
+    *   **The Problem** : Developers often duplicated styling and component structures across the four sub-applications because they lacked a visual sandbox to view, test, and interact with existing UI components in isolation.
     *   **The Engineering Solution** : Integrated Histoire into the development workspace, authoring isolated component playbooks, sandboxed state configurations, and interactive visual parameters for all shared UI elements (AppTable, collapsers, and badges).
     *   **The Practical Result** : Drastically reduced code duplication, streamlined peer code reviews, and accelerated onboarding times for incoming developers by providing an interactive, live-documentation component catalog.
 
@@ -403,11 +403,11 @@ This log contains the complete chronological transaction history of Aaron Wagner
     *   **The Engineering Solution** : Created a dynamic mock request registry that stores active mock responses within the global browser window instance. Refactored the test interceptors to inspect this runtime registry first before serving static assets.
     *   **The Practical Result** : Unlocked advanced, interactive testing capabilities, allowing automated E2E tests to dynamically alter API responses mid-test.
 
-*   **Build Svelte-Based Multi-Team Landing Page**
+*   **Prototype Svelte-Based Project Landing Page (not shipped to production)**
     *   **Technical Context** : Svelte (v4), HTML5, Tailwind CSS, static build bundling, GitLab Pages.
     *   **The Problem** : The diverse applications across the federal case management contract had disconnected entry paths, making it difficult for stakeholders and new analysts to find relevant links.
-    *   **The Engineering Solution** : Utilized Svelte and Tailwind CSS to build a highly optimized, single-page multi-team landing page that aggregates and links access routes across all five sub-applications in a clean, high-performance visual dashboard.
-    *   **The Practical Result** : Delivered a lightweight, lightning-fast landing page that unified entry paths and ensured visual branding consistency across the entire contract.
+    *   **The Engineering Solution** : Utilized Svelte and Tailwind CSS to prototype a highly optimized, single-page project landing page that aggregates and links access routes across all four sub-applications in a clean, high-performance visual dashboard.
+    *   **The Practical Result** : Produced a lightweight, fast landing page prototype that showed how entry paths and visual branding could be unified across the project. It was not released to production.
 
 *   **March 12, 2026 | Initialize Role-Protected Review Portal Module**
     *   **Technical Context** : Core Vue Router environment configurations, lazy-loaded page chunks, layout frameworks.
@@ -439,11 +439,11 @@ This log contains the complete chronological transaction history of Aaron Wagner
     *   **The Engineering Solution** : Implemented a global router guard interceptor that inspects incoming query parameters against a strict lookup map. Malformed or unrecognized parameters are immediately stripped or replaced with safe defaults before routes resolve.
     *   **The Practical Result** : Eliminated application crashes from direct links containing stale, corrupted, or manually altered URL query parameters.
 
-*   **Technical Leadership: Multi-Team Scaling & Dev Mentorship**
+*   **Technical Leadership: Team Scaling & Dev Mentorship**
     *   **Technical Context** : Agile scrum workflows, developer pairing, code quality standards, HackerRank assessments.
     *   **The Problem** : The frontend team doubled in size to support expanding contract scope, introducing varied experience levels that threatened sprint predictability and code quality.
-    *   **The Engineering Solution** : Provided technical leadership and balanced tasks across **4 different teams** on the contract (balancing up to 2 concurrently), while actively mentoring **6 (soon to be 7) developers**—specifically, mid-senior level devs (3 of which are on other teams), 1 junior developer, and 1 automated test writer. Spearheaded the implementation of HackerRank screening assessments to standardize technical recruiting.
-    *   **The Practical Result** : Successfully maintained release schedules across all teams, accelerated onboarding times for junior developers, and unblocked struggling team members to meet contract velocity standards.
+    *   **The Engineering Solution** : Provided technical leadership and balanced tasks for **one project team building four sub-applications**, while actively mentoring developers across experience levels, including mid-senior developers, junior developers, and test automation. Spearheaded the implementation of HackerRank screening assessments to standardize technical recruiting.
+    *   **The Practical Result** : Successfully maintained release schedules across all four sub-applications, accelerated onboarding times for junior developers, and unblocked struggling team members to meet contract velocity standards.
 
 *   **July 30, 2026 | Transition Static Agency Filters to Cached API Store**
     *   **Technical Context** : Pinia custom store, API client endpoints, dropdown select helpers.
