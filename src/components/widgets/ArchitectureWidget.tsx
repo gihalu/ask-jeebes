@@ -23,8 +23,8 @@ const STEPS = [
     accent: "bg-amber-400 text-slate-950",
   },
   {
-    title: "Gemini answers in JSON",
-    desc: "The model answers from the public resume and returns a typed reply with an optional widget id.",
+    title: "A model answers in JSON",
+    desc: "gpt-oss-120b on Cerebras, or Gemini when it's busy, answers from the public resume and returns a typed reply with an optional widget id.",
     file: "src/app/api/chat/route.ts",
     accent: "bg-violet-400 text-slate-950",
   },
@@ -39,8 +39,8 @@ const STEPS = [
 const DECISIONS = [
   "The model chooses which panel to show; it never writes the panel's data.",
   "Questions are checked and capped in length before they reach the model.",
+  "Cerebras answers first, in about a second; if it's busy, Gemini answers instead.",
   "Several Gemini models are tried in order, so one retired model doesn't take the site down.",
-  "If every Gemini model fails, a model from a second provider answers instead.",
   "If no model can answer at all, the suggested questions still get prepared answers, and a repeated opening question reuses a recent answer.",
   "CI runs lint, type checks and Vitest tests on every push.",
 ];
@@ -52,7 +52,7 @@ export function ArchitectureWidget() {
       source="architecture"
       icon={Workflow}
       title="How it's built"
-      description="Next.js, React, Tailwind and Gemini. Every step links to its source."
+      description="Next.js, React, Tailwind, Cerebras and Gemini. Every step links to its source."
     >
       <ol className="space-y-3">
         {STEPS.map((step, idx) => (

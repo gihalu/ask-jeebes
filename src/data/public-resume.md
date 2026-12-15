@@ -10,8 +10,8 @@ This document is a highly detailed, un-summarized chronological technical knowle
 
 - **Languages:** TypeScript (Strict Mode), JavaScript (ES6+), HTML5, CSS3, SCSS, PowerShell, SQL, C#, VB Script, VBA.
 - **Frontend Ecosystem:** Vue 3 (Composition API, `<script setup>`), Pinia (Setup Stores), Vue 2, Vue Router, Angular (v2-v11), Angular CLI, React (active contract delivery), Svelte (v4/v5, prototype only, not shipped to production), Storybook, Vite, Webpack, single-spa, System.js, Reka UI (Headless), Element Plus.
-- **AI-Assisted Engineering:** Claude Code, Gemini CLI, OpenCode; experience across several LLMs; authoring agent skills, custom agents, custom commands and guided workflows for coding agents; Gemini API integration with structured output and model fallback (this portfolio site).
-- **Backend & APIs:** Nest.js, Node.js, GraphQL, OpenAPI / Swagger, REST APIs, WebSockets, OpenID Connect.
+- **AI-Assisted Engineering:** Claude Code, Gemini CLI, OpenCode; experience across several LLMs; authoring agent skills, custom agents, custom commands and guided workflows for coding agents; LLM API integration (Cerebras and Gemini) with structured output and model fallback (this portfolio site).
+- **Backend & APIs:** Nest.js, Node.js, GraphQL, OpenAPI / Swagger, REST APIs, WebSockets, OAuth 2.0, OpenID Connect.
 - **Databases & Analytics:** PostgreSQL, SQL Server (SSMS), Teradata, MS Access, SSRS Report Builder, Adobe Experience Cloud (Launch, Analytics, Debugger).
 - **Testing & Quality:** Cypress (E2E testing, mock response mapping), Histoire (Component Playbooks), Vitest, Jest.
 - **Design & UI/UX Tools:** Figma, Custom Component Prototyping, Usability Auditing, WCAG/Section 508 Accessibility Compliance.
@@ -206,9 +206,9 @@ This log contains the complete chronological transaction history of Aaron Wagner
 ### BMW Manufacturing (Programmer / Business Analyst: 2016 - 2020)
 
 - **2017 | Regional IT Steering Process Web Portal Frontend Architecture & Nest.js API Gateway**
-  - **Technical Context** : Vue.js (Vue 2), Nest.js, GraphQL, WebEAM Next (OpenID Connect), Git, Figma, and self-managed designs.
+  - **Technical Context** : Vue.js (Vue 2), Nest.js, GraphQL, OAuth 2.0, WebEAM Next (OpenID Connect), Git, Figma, and self-managed designs.
   - **The Problem** : Regional IT steering decisions, infrastructure approvals, and project requests were managed via fragmented, manual processes and emails, causing executive delays on an internal-facing portal with no dedicated design resources.
-  - **The Engineering Solution** : Served on the internal-facing web application team and managed the UI/UX design myself. Created and mapped user workflows in Figma, then designed the complete frontend architecture using Vue.js connected to a Nest.js server-side framework. Utilized GraphQL queries to retrieve steering trees and integrated OpenID authentication.
+  - **The Engineering Solution** : Served on the internal-facing web application team and managed the UI/UX design myself. Created and mapped user workflows in Figma, then designed the complete frontend architecture using Vue.js and built the Nest.js API gateway behind it, including managing its OAuth 2.0 integration with WebEAM Next (OpenID Connect) for sign-in. Utilized GraphQL queries to retrieve steering trees.
   - **The Practical Result** : Automated and streamlined regional IT steering workflows, delivering a self-designed, clean executive dashboard that reduced project approval timelines from weeks to days.
 
 - **2018 | Configurable Request and Workforce Alignment Vue.js Applications**
@@ -544,7 +544,7 @@ This log contains the complete chronological transaction history of Aaron Wagner
 ## Personal Projects
 
 - **2026 | Ask Jeebes, an AI Portfolio Concierge (this site)**
-  - **Technical Context** : Next.js App Router, React 19, strict TypeScript, Tailwind CSS v4, Gemini API (structured JSON output), Vitest, axe-core, GitHub Actions, Vercel.
+  - **Technical Context** : Next.js App Router, React 19, strict TypeScript, Tailwind CSS v4, Cerebras and Gemini APIs (structured JSON output), Vitest, axe-core, GitHub Actions, Vercel.
   - **The Problem** : A resume can't answer follow-up questions, and as a Vue specialist Aaron wanted a public, working example of React and AI integration that employers could both use and read.
   - **The Engineering Solution** : Built a chat where a butler persona answers from this resume, with the model choosing which visual panel to show from a fixed list so the visuals can never show invented data. Added model fallback, prepared backup answers and answer caching, request limits, an accessibility test in CI, and a View code mode that shows each component's TypeScript source on the page.
   - **The Practical Result** : A live portfolio piece that demonstrates React, AI integration and accessibility work in one place, with its source open for review.

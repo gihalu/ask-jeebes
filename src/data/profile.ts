@@ -37,8 +37,8 @@ export const CAREER_TIMELINE: TimelineEntry[] = [
     company: "BMW Manufacturing",
     period: "2016 – 2020",
     summary:
-      "Designed and built Vue.js portals on a Nest.js and GraphQL backend, including metadata-driven form engines configured from JSON.",
-    stack: ["Vue.js", "Nest.js", "GraphQL"],
+      "Designed and built Vue.js portals, including metadata-driven form engines configured from JSON, and a Nest.js API gateway with GraphQL and an OAuth 2.0 sign-in integration.",
+    stack: ["Vue.js", "Nest.js", "GraphQL", "OAuth 2.0"],
   },
   {
     role: "SharePoint Developer",
@@ -89,7 +89,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
       "Several LLMs",
       "Agent skills & custom commands",
       "Custom agents & guided workflows",
-      "Gemini API (this site)",
+      "Cerebras & Gemini APIs (this site)",
     ],
   },
   {
@@ -106,6 +106,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
       "GraphQL",
       "REST / OpenAPI",
       "WebSockets",
+      "OAuth 2.0",
       "PostgreSQL",
       "SQL Server",
     ],

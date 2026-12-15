@@ -8,8 +8,8 @@ export interface PreparedAnswer {
 }
 
 /**
- * Written-ahead answers to the suggested questions, used only when Gemini
- * can't answer (an outage, a used-up free tier or a missing key). They are
+ * Written-ahead answers to the suggested questions, used only when no model
+ * can answer (an outage, a used-up free tier or a missing key). They are
  * drawn from public-resume.md and profile.ts, so keep them in step with both.
  * A test keeps them under the same 150-word limit the model has.
  */
@@ -28,15 +28,15 @@ export const PREPARED_ANSWERS = {
   },
   "How does Aaron work with AI?": {
     activeWidget: "skills-matrix",
-    text: "Hands-on, and in some depth. Aaron works with Claude Code, Gemini CLI and OpenCode across several models, and writes what makes agents useful in a real codebase: agent skills, custom agents, custom commands and guided workflows that carry a project's conventions and repeatable steps. At work, Aaron restructured the team's AI developer playbooks into local guides that agents must consult before changing code, which sharply cut linting and formatting violations, and has given tech talks on using agentic AI tools securely. This site is another example: a Gemini-powered chat with structured output and model fallback.",
+    text: "Hands-on, and in some depth. Aaron works with Claude Code, Gemini CLI and OpenCode across several models, and writes what makes agents useful in a real codebase: agent skills, custom agents, custom commands and guided workflows that carry a project's conventions and repeatable steps. At work, Aaron restructured the team's AI developer playbooks into local guides that agents must consult before changing code, which sharply cut linting and formatting violations, and has given tech talks on using agentic AI tools securely. This site is another example: a chat that answers through gpt-oss-120b on Cerebras, with Gemini as the backup, in structured JSON.",
   },
   "How is this site built?": {
     activeWidget: "architecture",
-    text: "I am glad you asked. This site is a Next.js App Router app with React 19, strict TypeScript and Tailwind CSS, hosted on Vercel. Your question goes to a server route that checks it, then to Google's Gemini, which answers from Aaron's public resume in structured JSON and may name one panel to show. The panels render fixed, typed data, so the model can't invent a job. When Gemini is unavailable, the route tries other models and then falls back to prepared answers like this one. Turn on View code at the top to read the TypeScript behind any part of the page.",
+    text: "I am glad you asked. This site is a Next.js App Router app with React 19, strict TypeScript and Tailwind CSS, hosted on Vercel. Your question goes to a server route that checks it, then to gpt-oss-120b on Cerebras, which answers from Aaron's public resume in structured JSON and may name one panel to show. The panels render fixed, typed data, so the model can't invent a job. When Cerebras is busy, Google's Gemini answers instead, and when neither can, prepared answers like this one step in. Turn on View code at the top to read the TypeScript behind any part of the page.",
   },
 } as const satisfies Record<SuggestedQuestion, PreparedAnswer>;
 
-/** Shown when Gemini is unavailable and no prepared answer fits. */
+/** Shown when no model is available and no prepared answer fits. */
 export const UNAVAILABLE_REPLY =
   "My apologies, but my connection to the archive is down at the moment, so I can't take new questions. I do have answers ready for the suggested questions, and the panels beside me hold Aaron's experience, skills and how this site is built.";
 
