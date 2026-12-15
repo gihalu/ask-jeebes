@@ -373,6 +373,20 @@ describe("POST /api/chat with Cerebras first", () => {
     expect(generateContent).not.toHaveBeenCalled();
   });
 
+  it("gives the model Aaron's contact details for visitors who ask", async () => {
+    cerebrasReplies("Certainly.", "none");
+
+    await POST(chatRequest(question));
+
+    const [, init] = cerebrasFetch.mock.calls[0];
+    const { messages } = JSON.parse(String(init?.body)) as {
+      messages: { role: string; content: string }[];
+    };
+    const system = messages.find((m) => m.role === "system")?.content ?? "";
+    expect(system).toContain("gihalu@gmail.com");
+    expect(system).toContain("https://www.linkedin.com/in/gihalu/");
+  });
+
   it("asks Gemini when Cerebras is busy", async () => {
     cerebrasIsBusy();
     generateContent.mockResolvedValue({

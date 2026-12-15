@@ -12,8 +12,8 @@ const SOURCE = `${REPO_URL}/blob/main/`;
 const STEPS = [
   {
     title: "You ask a question",
-    desc: "A React client component keeps the conversation and sends it to the server.",
-    file: "src/app/page.tsx",
+    desc: "A useChat hook keeps the conversation and sends it to the server, so the components only render it.",
+    file: "src/hooks/use-chat.ts",
     accent: "bg-sky-400 text-slate-950",
   },
   {

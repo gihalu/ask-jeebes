@@ -181,6 +181,12 @@ export const SKILL_GROUPS: SkillGroup[] = [
 /** Public repository for this site, linked from the header and widgets. */
 export const REPO_URL = "https://github.com/gihalu/ask-jeebes";
 
+/** How employers can reach Aaron, shown in the Overview and given by Jeebes. */
+export const CONTACT = {
+  email: "gihalu@gmail.com",
+  linkedIn: "https://www.linkedin.com/in/gihalu/",
+} as const;
+
 export const PROFILE = {
   name: "Aaron Wagner",
   headline: "Frontend Technical Lead",

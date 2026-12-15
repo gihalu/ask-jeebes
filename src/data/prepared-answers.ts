@@ -38,7 +38,7 @@ export const PREPARED_ANSWERS = {
 
 /** Shown when no model is available and no prepared answer fits. */
 export const UNAVAILABLE_REPLY =
-  "My apologies, but my connection to the archive is down at the moment, so I can't take new questions. I do have answers ready for the suggested questions, and the panels beside me hold Aaron's experience, highlights, skills and how this site is built.";
+  "My apologies, but my connection to the archive is down at the moment, so I can't take new questions. I do have answers ready for the suggested questions, and the panels beside me hold Aaron's experience, highlights, skills and how this site is built. The Overview panel also has Aaron's email and LinkedIn.";
 
 const BY_NORMALIZED = new Map<string, PreparedAnswer>(
   SUGGESTED_QUESTIONS.map((question) => [
