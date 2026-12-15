@@ -33,14 +33,16 @@ export interface ChatRequest {
 /**
  * Where a reply came from:
  * - "model": Gemini answered just now.
- * - "saved": a recent Gemini answer to the same first question, reused.
- * - "prepared": Gemini was unavailable, so a written-ahead answer to a
+ * - "backup": Gemini failed, and the backup model from a second provider
+ *   answered instead.
+ * - "saved": a recent model answer to the same first question, reused.
+ * - "prepared": no model was available, so a written-ahead answer to a
  *   suggested question was used.
- * - "unavailable": Gemini was unavailable and no prepared answer fit.
+ * - "unavailable": no model was available and no prepared answer fit.
  * - "error": the request itself was invalid.
  */
 export type AnswerOrigin =
-  "model" | "saved" | "prepared" | "unavailable" | "error";
+  "model" | "backup" | "saved" | "prepared" | "unavailable" | "error";
 
 /** What POST /api/chat always returns, on success and on error. */
 export interface ChatResponse {

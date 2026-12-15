@@ -26,6 +26,7 @@ const {
   THINKING_LEVEL,
   TOTAL_BUDGET_MS,
 } = await import("./route");
+const { BACKUP_TIMEOUT_MS } = await import("@/lib/backup-model");
 const { PREPARED_ANSWERS, UNAVAILABLE_REPLY } =
   await import("@/data/prepared-answers");
 
@@ -66,6 +67,7 @@ describe("POST /api/chat", () => {
   beforeEach(() => {
     resetChatState();
     vi.stubEnv("GEMINI_API_KEY", "test-key");
+    vi.stubEnv("BACKUP_API_KEY", "");
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
@@ -310,5 +312,139 @@ describe("POST /api/chat", () => {
     );
     expect((await suggested.json()).origin).toBe("prepared");
     expect(generateContent).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/chat with a backup model", () => {
+  const backupFetch = vi.fn<typeof fetch>();
+
+  function backupReplies(text: string, activeWidget = "none") {
+    // A Response body can be read once, so each call gets a new one.
+    backupFetch.mockImplementation(async () =>
+      Response.json({
+        choices: [
+          { message: { content: JSON.stringify({ text, activeWidget }) } },
+        ],
+      }),
+    );
+  }
+
+  beforeEach(() => {
+    resetChatState();
+    vi.stubEnv("GEMINI_API_KEY", "test-key");
+    vi.stubEnv("BACKUP_API_KEY", "backup-key");
+    vi.stubGlobal("fetch", backupFetch);
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    generateContent.mockReset();
+    backupFetch.mockReset();
+  });
+
+  it("doesn't call the backup when Gemini answers", async () => {
+    generateContent.mockResolvedValue({ text: JSON.stringify({ text: "Hi" }) });
+    const body = await (await POST(chatRequest(question))).json();
+    expect(body.origin).toBe("model");
+    expect(backupFetch).not.toHaveBeenCalled();
+  });
+
+  it("answers from the backup model when every Gemini model fails", async () => {
+    generateContent.mockRejectedValue(new Error("down"));
+    backupReplies("From the backup.", "timeline");
+
+    const response = await POST(chatRequest(question));
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      text: "From the backup.",
+      activeWidget: "timeline",
+      origin: "backup",
+    });
+  });
+
+  it("leaves the backup its full timeout inside the visitor's wait", async () => {
+    vi.useFakeTimers();
+    try {
+      generateContent.mockImplementation(
+        ({ config }: { config: { httpOptions: { timeout: number } } }) =>
+          new Promise((_, reject) =>
+            setTimeout(
+              () => reject(new Error("timed out")),
+              config.httpOptions.timeout,
+            ),
+          ),
+      );
+      backupReplies("Made it.");
+
+      const pending = POST(chatRequest(question));
+      await vi.advanceTimersByTimeAsync(TOTAL_BUDGET_MS);
+      const body = await (await pending).json();
+
+      expect(body.origin).toBe("backup");
+      const geminiTime = generateContent.mock.calls.length * MODEL_TIMEOUT_MS;
+      expect(geminiTime + BACKUP_TIMEOUT_MS).toBeLessThanOrEqual(
+        TOTAL_BUDGET_MS,
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("goes straight to the backup while Gemini is paused after an outage", async () => {
+    generateContent.mockRejectedValue(new Error("down"));
+    backupReplies("Backup.");
+    await POST(chatRequest(question));
+    const geminiCalls = generateContent.mock.calls.length;
+
+    const body = await (
+      await POST(
+        chatRequest({ messages: [{ role: "user", content: "Another one" }] }),
+      )
+    ).json();
+
+    expect(body.origin).toBe("backup");
+    expect(generateContent).toHaveBeenCalledTimes(geminiCalls);
+  });
+
+  it("uses the backup when no Gemini key is set", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "");
+    backupReplies("Backup.");
+    const body = await (await POST(chatRequest(question))).json();
+    expect(body.origin).toBe("backup");
+    expect(generateContent).not.toHaveBeenCalled();
+  });
+
+  it("falls back to the prepared answers when the backup fails too", async () => {
+    generateContent.mockRejectedValue(new Error("down"));
+    backupFetch.mockResolvedValue(new Response("busy", { status: 429 }));
+
+    const body = await (
+      await POST(
+        chatRequest({
+          messages: [{ role: "user", content: "How is this site built?" }],
+        }),
+      )
+    ).json();
+
+    expect(body.origin).toBe("prepared");
+    expect(console.error).toHaveBeenCalledWith(
+      expect.stringContaining("Backup model failed"),
+    );
+  });
+
+  it("saves a backup answer to an opening question like any other", async () => {
+    generateContent.mockRejectedValue(new Error("down"));
+    backupReplies("Worth keeping.");
+    await POST(chatRequest(question));
+
+    const again = await (await POST(chatRequest(question))).json();
+
+    expect(again).toMatchObject({ text: "Worth keeping.", origin: "saved" });
+    expect(backupFetch).toHaveBeenCalledTimes(1);
   });
 });

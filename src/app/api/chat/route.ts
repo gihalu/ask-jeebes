@@ -4,7 +4,12 @@ import fs from "fs/promises";
 import path from "path";
 
 import { findPreparedAnswer, UNAVAILABLE_REPLY } from "@/data/prepared-answers";
-import { AnswerCache, cacheKeyFor } from "@/lib/answer-cache";
+import { AnswerCache, cacheKeyFor, type SavedAnswer } from "@/lib/answer-cache";
+import {
+  askBackupModel,
+  backupConfigFromEnv,
+  BACKUP_TIMEOUT_MS,
+} from "@/lib/backup-model";
 import { toGeminiContents, validateChatRequest } from "@/lib/chat";
 import {
   isWidgetId,
@@ -29,7 +34,10 @@ export const GEMINI_API_VERSION = "v1beta";
  */
 export const MODEL_TIMEOUT_MS = 10_000;
 
-/** How long a visitor waits in total before Jeebes gives up. */
+/**
+ * How long a visitor waits in total before Jeebes gives up. When a backup
+ * model is set up, its timeout comes out of this, so Gemini gets the rest.
+ */
 export const TOTAL_BUDGET_MS = 30_000;
 
 /**
@@ -40,13 +48,13 @@ export const TOTAL_BUDGET_MS = 30_000;
 export const THINKING_LEVEL = ThinkingLevel.LOW;
 
 /**
- * After every model fails, skip Gemini for this long and answer from the
- * prepared answers at once, so visitors during an outage don't each wait out
+ * After every Gemini model fails, skip Gemini for this long and go straight to
+ * the backup model or the prepared answers, so visitors during an outage don't each wait out
  * the full budget for the same result.
  */
 export const OUTAGE_COOLDOWN_MS = 60_000;
 
-/** Recent Gemini answers to opening questions, reused across visitors. */
+/** Recent model answers to opening questions, reused across visitors. */
 const savedAnswers = new AnswerCache();
 
 /** When Gemini may be tried again after a full failure. */
@@ -155,7 +163,7 @@ function reply(
 }
 
 /**
- * The answer when Gemini can't give one: the prepared answer if the latest
+ * The answer when no model can give one: the prepared answer if the latest
  * question is a suggested one, otherwise a polite note that points to what
  * still works.
  */
@@ -166,6 +174,64 @@ function fallbackReply(messages: ChatMessage[]) {
     return reply(prepared.text, 200, prepared.activeWidget, "prepared");
   }
   return reply(UNAVAILABLE_REPLY, 503, null, "unavailable");
+}
+
+/**
+ * Tries each Gemini model in turn until one answers or the time runs out.
+ * Returns null, after one log line that names every failure, when none does.
+ */
+async function askGemini(
+  apiKey: string,
+  systemInstruction: string,
+  messages: ChatMessage[],
+  budgetMs: number,
+): Promise<SavedAnswer | null> {
+  const ai = new GoogleGenAI({
+    apiKey,
+    apiVersion: GEMINI_API_VERSION,
+    // A busy model answers 503 at once and the loop moves on. A slow one is
+    // cut off here so the visitor isn't left waiting on it.
+    httpOptions: { timeout: MODEL_TIMEOUT_MS },
+  });
+  const contents = toGeminiContents(messages);
+
+  const failures: string[] = [];
+  const deadline = Date.now() + budgetMs;
+  for (const modelName of candidateModels()) {
+    // A shorter deadline would be rejected outright, so stop instead.
+    if (deadline - Date.now() < MODEL_TIMEOUT_MS) {
+      failures.push(`${modelName}: skipped, out of time`);
+      continue;
+    }
+    try {
+      const response = await ai.models.generateContent({
+        model: modelName,
+        contents,
+        config: {
+          httpOptions: { timeout: MODEL_TIMEOUT_MS },
+          thinkingConfig: { thinkingLevel: THINKING_LEVEL },
+          systemInstruction,
+          responseMimeType: "application/json",
+          responseSchema: RESPONSE_SCHEMA,
+        },
+      });
+
+      const parsed: unknown = JSON.parse(response.text ?? "{}");
+      const { text, activeWidget } = (parsed ?? {}) as Record<string, unknown>;
+      return {
+        text:
+          typeof text === "string" && text.trim() ? text : "At your service.",
+        activeWidget: isWidgetId(activeWidget) ? activeWidget : null,
+      };
+    } catch (error) {
+      console.warn(`Model "${modelName}" failed:`, error);
+      failures.push(`${modelName}: ${describeError(error)}`);
+    }
+  }
+
+  // One line that names every model tried, so the cause is easy to spot in logs.
+  console.error(`All Gemini models failed. ${failures.join(" | ")}`);
+  return null;
 }
 
 export async function POST(req: Request) {
@@ -196,62 +262,34 @@ export async function POST(req: Request) {
   const saved = cacheKey ? savedAnswers.get(cacheKey) : undefined;
   if (saved) return reply(saved.text, 200, saved.activeWidget, "saved");
 
+  const systemInstruction = await getSystemPrompt();
+  const backup = backupConfigFromEnv();
+
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     console.error("GEMINI_API_KEY is not set.");
-    return fallbackReply(messages);
-  }
-
-  if (Date.now() < geminiPausedUntil) return fallbackReply(messages);
-
-  const ai = new GoogleGenAI({
-    apiKey,
-    apiVersion: GEMINI_API_VERSION,
-    // A busy model answers 503 at once and the loop moves on. A slow one is
-    // cut off here so the visitor isn't left waiting on it.
-    httpOptions: { timeout: MODEL_TIMEOUT_MS },
-  });
-  const systemInstruction = await getSystemPrompt();
-  const contents = toGeminiContents(messages);
-
-  const failures: string[] = [];
-  const deadline = Date.now() + TOTAL_BUDGET_MS;
-  for (const modelName of candidateModels()) {
-    // A shorter deadline would be rejected outright, so stop instead.
-    if (deadline - Date.now() < MODEL_TIMEOUT_MS) {
-      failures.push(`${modelName}: skipped, out of time`);
-      continue;
-    }
-    try {
-      const response = await ai.models.generateContent({
-        model: modelName,
-        contents,
-        config: {
-          httpOptions: { timeout: MODEL_TIMEOUT_MS },
-          thinkingConfig: { thinkingLevel: THINKING_LEVEL },
-          systemInstruction,
-          responseMimeType: "application/json",
-          responseSchema: RESPONSE_SCHEMA,
-        },
-      });
-
-      const parsed: unknown = JSON.parse(response.text ?? "{}");
-      const { text, activeWidget } = (parsed ?? {}) as Record<string, unknown>;
-      const answer = {
-        text:
-          typeof text === "string" && text.trim() ? text : "At your service.",
-        activeWidget: isWidgetId(activeWidget) ? activeWidget : null,
-      };
+  } else if (Date.now() >= geminiPausedUntil) {
+    // Leave the backup model its full timeout inside the visitor's wait.
+    const budget = backup
+      ? TOTAL_BUDGET_MS - BACKUP_TIMEOUT_MS
+      : TOTAL_BUDGET_MS;
+    const answer = await askGemini(apiKey, systemInstruction, messages, budget);
+    if (answer) {
       if (cacheKey) savedAnswers.set(cacheKey, answer);
       return reply(answer.text, 200, answer.activeWidget, "model");
+    }
+    geminiPausedUntil = Date.now() + OUTAGE_COOLDOWN_MS;
+  }
+
+  if (backup) {
+    try {
+      const answer = await askBackupModel(backup, systemInstruction, messages);
+      if (cacheKey) savedAnswers.set(cacheKey, answer);
+      return reply(answer.text, 200, answer.activeWidget, "backup");
     } catch (error) {
-      console.warn(`Model "${modelName}" failed:`, error);
-      failures.push(`${modelName}: ${describeError(error)}`);
+      console.error(`Backup model failed. ${describeError(error)}`);
     }
   }
 
-  // One line that names every model tried, so the cause is easy to spot in logs.
-  console.error(`All Gemini models failed. ${failures.join(" | ")}`);
-  geminiPausedUntil = Date.now() + OUTAGE_COOLDOWN_MS;
   return fallbackReply(messages);
 }
