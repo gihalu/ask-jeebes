@@ -16,8 +16,13 @@ vi.mock("@google/genai", async (importOriginal) => {
   };
 });
 
-const { POST, candidateModels, GEMINI_API_VERSION, MODEL_TIMEOUT_MS } =
-  await import("./route");
+const {
+  POST,
+  candidateModels,
+  GEMINI_API_VERSION,
+  MODEL_TIMEOUT_MS,
+  TOTAL_BUDGET_MS,
+} = await import("./route");
 
 function chatRequest(body: unknown) {
   return new Request("http://localhost/api/chat", {
@@ -36,6 +41,13 @@ describe("candidateModels", () => {
     const models = candidateModels("my-model");
     expect(models[0]).toBe("my-model");
     expect(models.at(-1)).toBe("gemini-flash-latest");
+  });
+
+  it("spans several Flash generations, so one tier or retirement can't break the chat", () => {
+    const models = candidateModels(undefined);
+    expect(models).toContain("gemini-3.5-flash");
+    expect(models).toContain("gemini-3.1-flash-lite");
+    expect(models.length).toBeGreaterThanOrEqual(5);
   });
 
   it("ignores a blank override and drops duplicates", () => {
@@ -121,6 +133,38 @@ describe("POST /api/chat", () => {
     expect(response.status).toBe(200);
     const tried = generateContent.mock.calls.map(([args]) => args.model);
     expect(tried).toEqual(candidateModels().slice(0, 3));
+  });
+
+  it("gives each model its own timeout and stops at the total budget", async () => {
+    vi.useFakeTimers();
+    try {
+      // Every model hangs until its timeout, as a slow model would.
+      generateContent.mockImplementation(
+        ({ config }: { config: { httpOptions: { timeout: number } } }) =>
+          new Promise((_, reject) =>
+            setTimeout(
+              () => reject(new Error("timed out")),
+              config.httpOptions.timeout,
+            ),
+          ),
+      );
+
+      const pending = POST(chatRequest(question));
+      await vi.advanceTimersByTimeAsync(TOTAL_BUDGET_MS + 1_000);
+      const response = await pending;
+
+      expect(response.status).toBe(502);
+      const timeouts = generateContent.mock.calls.map(
+        ([args]) => args.config.httpOptions.timeout,
+      );
+      expect(timeouts[0]).toBe(MODEL_TIMEOUT_MS);
+      expect(
+        timeouts.reduce((a: number, b: number) => a + b, 0),
+      ).toBeLessThanOrEqual(TOTAL_BUDGET_MS);
+      expect(timeouts.length).toBeLessThan(candidateModels().length);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("returns 502 when every model fails", async () => {

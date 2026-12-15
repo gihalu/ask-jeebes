@@ -27,7 +27,7 @@ A few decisions worth calling out:
 - **One source of truth for the wire format.** [`src/lib/chat-types.ts`](src/lib/chat-types.ts) holds the request and response types and the list of widget ids. The client, the route handler and the Gemini response schema all use it.
 - **The public endpoint is bounded.** [`src/lib/chat.ts`](src/lib/chat.ts) caps the conversation at 20 messages, limits each question to 1,000 characters, clips long earlier replies and rejects anything malformed before it reaches the model.
 - **Answers are grounded.** The system prompt includes [`src/data/public-resume.md`](src/data/public-resume.md) and tells the model to say so when the resume doesn't cover a question, rather than guess.
-- **Model fallback on the v1beta API.** The route tries each model in turn and logs one line naming every failure. It pins the Gemini API to v1beta, because the SDK's default v1 doesn't serve newer models or the `gemini-flash-latest` alias.
+- **Model fallback on the v1beta API.** The route tries several Flash generations in turn, because which models a key can use depends on its tier. Each model gets 10 seconds, the whole reply gets 25, and one log line names every failure. It pins the Gemini API to v1beta, because the SDK's default v1 doesn't serve newer models or the `gemini-flash-latest` alias.
 - **The code is part of the page.** The View code switch in the header puts a View code button on each section, and Ctrl+click (Cmd+click on a Mac) opens a section's source directly. The viewer shows the original TypeScript from the repo, not the compiled bundle: [`src/app/source/[id]/route.ts`](src/app/source/[id]/route.ts) reads each file at build time and serves it as static text. Only the files listed in [`src/lib/source-files.ts`](src/lib/source-files.ts) are served, and a test checks that none of them holds a key or reads environment variables. The highlighter in [`src/lib/highlight.ts`](src/lib/highlight.ts) is about 100 lines and renders React elements, so no HTML strings are injected.
 - **Useful without the model.** Every panel can be opened from the tab bar, so a visitor can browse the experience, skills and architecture even if Gemini is slow or down.
 - **Accessible by default.** The page targets WCAG 2.1 AA, the standard Section 508 points to. Text and control borders were measured against their backgrounds (body text 7:1 or better, input borders over 3:1). The conversation is a live region, panel changes are announced, focus follows the view on phones, every control is labelled and reachable by keyboard, and animation respects the visitor's reduced-motion setting. [`src/app/a11y.test.tsx`](src/app/a11y.test.tsx) runs axe-core against the page and every panel in CI, and the View code tests do the same with the code viewer open. jsdom can't compute colors, so contrast isn't part of that check.
@@ -68,10 +68,10 @@ npm run dev
 
 Then open http://localhost:3000.
 
-| Variable         | Required | What it does                                                                                       |
-| ---------------- | -------- | -------------------------------------------------------------------------------------------------- |
-| `GEMINI_API_KEY` | Yes      | Server-only key for the Gemini API. Never sent to the browser.                                     |
-| `GEMINI_MODEL`   | No       | A model to try before the built-in list (gemini-3.8-flash, gemini-3.6-flash, gemini-flash-latest). |
+| Variable         | Required | What it does                                                                                                                                |
+| ---------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GEMINI_API_KEY` | Yes      | Server-only key for the Gemini API. Never sent to the browser.                                                                              |
+| `GEMINI_MODEL`   | No       | A model to try before the built-in list (gemini-3.8-flash, gemini-3.6-flash, gemini-3.5-flash, gemini-3.1-flash-lite, gemini-flash-latest). |
 
 ## Stack
 
