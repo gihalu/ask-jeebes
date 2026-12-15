@@ -11,7 +11,8 @@ This document is a highly detailed, un-summarized chronological technical knowle
 *   **Backend & APIs:** Nest.js, Node.js, GraphQL, OpenAPI / Swagger, REST APIs, WebSockets, OpenID Connect.
 *   **Databases & Analytics:** PostgreSQL, SQL Server (SSMS), Teradata, MS Access, SSRS Report Builder, Adobe Experience Cloud (Launch, Analytics, Debugger).
 *   **Testing & Quality:** Cypress (E2E testing, mock response mapping), Histoire (Component Playbooks), Vitest, Jest.
-*   **Design & UI/UX Tools:** Figma, Custom Component Prototyping, Usability Auditing, WCAG/Section 508 Accessibility Compliance.\n*   **DevOps & Pipelines:** GitLab CI/CD, Pipeline Sharding, Jenkins, Bitbucket, Git, Nexus, Webpack/Vite asset optimization.
+*   **Design & UI/UX Tools:** Figma, Custom Component Prototyping, Usability Auditing, WCAG/Section 508 Accessibility Compliance.
+*   **DevOps & Pipelines:** GitLab CI/CD, Pipeline Sharding, Jenkins, Bitbucket, Git, Nexus, Webpack/Vite asset optimization.
 *   **Certifications:** 
     *   CompTIA Security+ ce (Active: July 01, 2024 – July 01, 2027)
     *   Certified ScrumMaster (CSM) (Credential ID: 155085)
@@ -35,9 +36,6 @@ This document is a highly detailed, un-summarized chronological technical knowle
     *   *Role:* SharePoint Developer
 6.  **Verizon Wireless** (2005 – 2014)
     *   *Roles:* Systems Consultant (2011-2014), Operations Supervisor (2007-2011), Coordinator (2005-2007)
-
-## Master Chronological Technical Contribution Log
-This log contains the complete chronological transaction history of Aaron Wagner’s technical accomplishments across all organizations. Each entry is structured specifically for LLM context injection.
 
 ## Master Chronological Technical Contribution Log
 This log contains the complete chronological transaction history of Aaron Wagner’s technical accomplishments across all organizations. Each entry is structured specifically for LLM context injection.

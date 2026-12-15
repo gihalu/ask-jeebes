@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ask Jeebes
 
-## Getting Started
+A chat page where you can ask a polite digital butler about my engineering experience, and see the answer alongside a visual: a career timeline, a skills overview, the API, or how the site itself is built.
 
-First, run the development server:
+**Live site:** https://ask-jeebes.vercel.app
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+My day-to-day stack is Vue 3 and TypeScript. I built this to sharpen my React, so the code is meant to be read as much as the site is meant to be used.
+
+## How it works
+
+```
+React client (src/app/page.tsx)
+  │  POST /api/chat  { messages: [{ role, content }] }
+  ▼
+Route handler (src/app/api/chat/route.ts)
+  │  validates and trims the conversation, adds the resume as context
+  ▼
+Gemini, structured JSON output
+  │  { text, activeWidget }
+  ▼
+Client renders the reply and the matching widget
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+A few decisions worth calling out:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **The model picks a widget, it doesn't fill one.** Gemini only returns a widget id from a fixed list. The timeline and skills data live in [`src/data/profile.ts`](src/data/profile.ts), so the visuals can never show an invented job or skill.
+- **One source of truth for the wire format.** [`src/lib/chat-types.ts`](src/lib/chat-types.ts) holds the request and response types and the list of widget ids. The client, the route handler and the Gemini response schema all use it.
+- **The public endpoint is bounded.** [`src/lib/chat.ts`](src/lib/chat.ts) caps the conversation at 20 messages, limits each question to 1,000 characters, clips long earlier replies and rejects anything malformed before it reaches the model.
+- **Answers are grounded.** The system prompt includes [`src/data/public-resume.md`](src/data/public-resume.md) and tells the model to say so when the resume doesn't cover a question, rather than guess.
+- **Useful without the model.** Every panel can be opened from the tab bar, so a visitor can browse the experience, skills and architecture even if Gemini is slow or down.
+- **Accessible by default.** The conversation is a live region, controls are labelled, and animation respects the visitor's reduced-motion setting.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project layout
 
-## Learn More
+```
+src/
+  app/
+    page.tsx              Chat UI, panel tabs and the phone layout
+    layout.tsx            Fonts and page metadata
+    api/chat/route.ts     Gemini call with model fallback
+  components/
+    TieredLoadingIndicator.tsx   Loading messages that change the longer a reply takes
+    widgets/              One component per panel, in a shared WidgetCard frame
+  data/
+    public-resume.md      Context the model answers from
+    profile.ts            Structured data the widgets render
+  lib/
+    chat-types.ts         Shared request and response types
+    chat.ts               Request validation and Gemini formatting
+    widgets.ts            Panel names shown in tabs and chat buttons
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Running it locally
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+You need Node.js 20 or later and a [Gemini API key](https://aistudio.google.com/apikey).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm install
+echo "GEMINI_API_KEY=your-key-here" > .env.local
+npm run dev
+```
 
-## Deploy on Vercel
+Then open http://localhost:3000.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Variable         | Required | What it does                                                   |
+| ---------------- | -------- | -------------------------------------------------------------- |
+| `GEMINI_API_KEY` | Yes      | Server-only key for the Gemini API. Never sent to the browser. |
+| `GEMINI_MODEL`   | No       | A model to try before the built-in fallback list.              |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Stack
+
+Next.js (App Router) · React 19 · TypeScript (strict) · Tailwind CSS · Motion · Gemini via `@google/genai` · deployed on Vercel
+
+## Scripts
+
+| Command             | What it does                                  |
+| ------------------- | --------------------------------------------- |
+| `npm run dev`       | Start the dev server                          |
+| `npm test`          | Run the Vitest unit and route tests           |
+| `npm run lint`      | ESLint with the Next.js and React Hooks rules |
+| `npm run typecheck` | Generate Next.js route types, then run `tsc`  |
+| `npm run build`     | Production build                              |
+
+CI runs lint, typecheck and tests on every pull request.
+
+TypeScript is pinned to 6.x for now because typescript-eslint doesn't yet support the TypeScript 7 native compiler.
+
+## What's next
+
+- Rate limiting per visitor on `/api/chat`
+- Streaming replies so the first words appear sooner
+- One end-to-end test of the chat flow

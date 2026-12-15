@@ -1,75 +1,160 @@
 "use client";
 
-import { useState } from "react";
-import { Terminal, Play, CheckCircle } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { CheckCircle, Copy, Loader2, Play, Terminal } from "lucide-react";
 
-interface ApiSandboxWidgetProps {
-  payload?: any;
+import { MAX_MESSAGE_LENGTH } from "@/lib/chat";
+import type { ChatRequest } from "@/lib/chat-types";
+import { WidgetCard } from "./WidgetCard";
+
+const DEFAULT_QUESTION = "Greetings, Jeebes! What does Aaron work on?";
+
+const RESPONSE_SHAPE = `{
+  "text": string,
+  "activeWidget": "timeline" | "skills-matrix" | "api-sandbox" | "architecture" | null
+}`;
+
+interface LiveResult {
+  status: number;
+  body: string;
 }
 
-export function ApiSandboxWidget({ payload }: ApiSandboxWidgetProps) {
-  const [copied, setCopied] = useState(false);
-  const sampleEndpoint = payload?.endpoint || "POST /api/chat";
-  const sampleBody =
-    payload?.body ||
-    JSON.stringify(
-      { messages: [{ role: "user", content: "Greetings Jeebes!" }] },
-      null,
-      2,
-    );
+function buildRequest(question: string): ChatRequest {
+  return { messages: [{ role: "user", content: question }] };
+}
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(
-      `curl -X POST https://ask-jeebes.vercel.app${sampleEndpoint} -H "Content-Type: application/json" -d '${sampleBody}'`,
-    );
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+/** A small, working client for the same endpoint the chat uses. */
+export function ApiSandboxWidget() {
+  const [question, setQuestion] = useState(DEFAULT_QUESTION);
+  const [result, setResult] = useState<LiveResult | null>(null);
+  const [isSending, setIsSending] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  const request = buildRequest(question.trim() || DEFAULT_QUESTION);
+
+  const handleSend = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setIsSending(true);
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      });
+      const data: unknown = await response.json();
+      setResult({
+        status: response.status,
+        body: JSON.stringify(data, null, 2),
+      });
+    } catch (error) {
+      setResult({ status: 0, body: String(error) });
+    } finally {
+      setIsSending(false);
+    }
   };
 
-  return (
-    <div className="w-full max-w-2xl mx-auto p-6 bg-slate-900/80 rounded-xl border border-slate-800 shadow-xl backdrop-blur-md">
-      <div className="flex items-center justify-between mb-4 border-b border-slate-800 pb-4">
-        <div className="flex items-center gap-2">
-          <Terminal className="w-5 h-5 text-amber-400" />
-          <h2 className="text-lg font-serif font-semibold text-slate-100 tracking-wide">
-            Interactive API Sandbox
-          </h2>
-        </div>
-        <button
-          onClick={handleCopy}
-          className="flex items-center gap-1.5 text-xs font-medium text-amber-300 bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 px-3 py-1.5 rounded-md transition-colors"
-        >
-          {copied ? (
-            <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
-          ) : (
-            <Play className="w-3.5 h-3.5" />
-          )}
-          <span>{copied ? "Copied curl!" : "Copy curl"}</span>
-        </button>
-      </div>
+  const handleCopy = async () => {
+    // Single quotes inside the JSON would end the shell string early.
+    const payload = JSON.stringify(request).replaceAll("'", "'\\''");
+    const command = `curl -X POST ${window.location.origin}/api/chat -H "Content-Type: application/json" -d '${payload}'`;
+    try {
+      await navigator.clipboard.writeText(command);
+      setCopied(true);
+    } catch (error) {
+      console.error("Could not copy to the clipboard:", error);
+    }
+  };
 
-      <div className="bg-slate-950 rounded-lg border border-slate-800/90 p-4 font-mono text-xs text-slate-200 space-y-3">
-        <div className="flex items-center gap-2 text-emerald-400 border-b border-slate-800 pb-2">
-          <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded text-[10px] font-semibold">
-            POST
-          </span>
-          <span className="text-slate-200">/api/chat</span>
+  const statusTone =
+    result && result.status >= 200 && result.status < 300
+      ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+      : "border-red-500/40 bg-red-500/15 text-red-300";
+
+  return (
+    <WidgetCard
+      id="api"
+      icon={Terminal}
+      title="API"
+      description="The chat runs on one JSON endpoint. Send it a question here, or copy the request as curl."
+    >
+      <form onSubmit={handleSend} className="space-y-3">
+        <label
+          htmlFor="api-question"
+          className="block text-base font-medium text-slate-200"
+        >
+          Question
+        </label>
+        <input
+          id="api-question"
+          type="text"
+          value={question}
+          maxLength={MAX_MESSAGE_LENGTH}
+          onChange={(e) => setQuestion(e.target.value)}
+          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-base text-slate-100 focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400"
+        />
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="submit"
+            disabled={isSending}
+            className="flex items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-500/20 px-4 py-2 text-sm font-medium text-amber-200 transition-colors hover:bg-amber-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 disabled:opacity-50"
+          >
+            {isSending ? (
+              <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
+            ) : (
+              <Play aria-hidden className="h-4 w-4" />
+            )}
+            {isSending ? "Sending..." : "Send request"}
+          </button>
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="flex items-center gap-2 rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-200 transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          >
+            {copied ? (
+              <CheckCircle aria-hidden className="h-4 w-4 text-emerald-400" />
+            ) : (
+              <Copy aria-hidden className="h-4 w-4" />
+            )}
+            <span aria-live="polite">{copied ? "Copied" : "Copy as curl"}</span>
+          </button>
         </div>
+      </form>
+
+      <div className="mt-6 space-y-5 font-mono text-sm">
         <div>
-          <span className="text-amber-300 font-mono">// Request Payload</span>
-          <pre className="mt-1 p-3 bg-slate-900/90 rounded border border-slate-800 text-slate-200 overflow-x-auto leading-relaxed">
-            {sampleBody}
+          <h3 className="mb-2 flex items-center gap-2 font-sans text-base font-medium text-slate-200">
+            Request
+            <span className="rounded border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-300">
+              POST /api/chat
+            </span>
+          </h3>
+          <pre className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-950 p-4 leading-relaxed text-slate-200">
+            {JSON.stringify(request, null, 2)}
           </pre>
         </div>
-        <div>
-          <span className="text-amber-300 font-mono">
-            // Expected Butler Response Schema
-          </span>
-          <pre className="mt-1 p-3 bg-slate-900/90 rounded border border-slate-800 text-slate-300 overflow-x-auto leading-relaxed">
-            {`{\n  "text": "At your service...",\n  "activeWidget": "timeline" | "skills-matrix" | ...,\n  "widgetPayload": {}\n}`}
+
+        <div aria-live="polite">
+          <h3 className="mb-2 flex items-center gap-2 font-sans text-base font-medium text-slate-200">
+            Response
+            {result && (
+              <span
+                className={`rounded border px-2 py-0.5 font-mono text-xs font-semibold ${statusTone}`}
+              >
+                {result.status || "Network error"}
+              </span>
+            )}
+          </h3>
+          <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg border border-slate-800 bg-slate-950 p-4 leading-relaxed text-slate-300">
+            {result ? result.body : RESPONSE_SHAPE}
           </pre>
         </div>
       </div>
-    </div>
+    </WidgetCard>
   );
 }

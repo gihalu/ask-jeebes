@@ -1,0 +1,139 @@
+/**
+ * Structured career data for the visual widgets.
+ *
+ * The widgets render this data directly instead of asking the model to
+ * generate it, so a visitor never sees an invented job or skill. Keep it in
+ * step with src/data/public-resume.md, which is what the chat answers from.
+ */
+
+export interface TimelineEntry {
+  role: string;
+  company: string;
+  period: string;
+  summary: string;
+  /** Main tools for the role, shown as tags. */
+  stack: string[];
+}
+
+export const CAREER_TIMELINE: TimelineEntry[] = [
+  {
+    role: "Cloud Engineer 4 / Frontend Technical Lead",
+    company: "Enlighten, a Huntington Ingalls Industries company",
+    period: "2021 – Present",
+    summary:
+      "Leads frontend architecture across four project teams and mentors six developers, keeping one build compliant across several isolated, high-security environments.",
+    stack: ["Vue 3", "TypeScript", "Tailwind CSS", "Cypress", "GitLab CI"],
+  },
+  {
+    role: "Senior Software Engineer",
+    company: "BMW Financial Services",
+    period: "2020 – 2021",
+    summary:
+      "Co-architected a micro-frontend migration with single-spa and an Angular component library documented in Storybook and tested with Cypress.",
+    stack: ["Angular", "single-spa", "Storybook", "Cypress"],
+  },
+  {
+    role: "Programmer / Business Analyst",
+    company: "BMW Manufacturing",
+    period: "2016 – 2020",
+    summary:
+      "Designed and built Vue.js portals on a Nest.js and GraphQL backend, including metadata-driven form engines configured from JSON.",
+    stack: ["Vue.js", "Nest.js", "GraphQL"],
+  },
+  {
+    role: "SharePoint Developer",
+    company: "Dovetail Insurance, then MAU @ BMW",
+    period: "2014 – 2016",
+    summary:
+      "Automated compliance workflows, PowerShell monitoring and SSRS dashboards; cut a 100K-item list query from 45 seconds to under 2.",
+    stack: ["SharePoint", "PowerShell", "SSRS"],
+  },
+  {
+    role: "Systems Consultant, Operations Supervisor, Coordinator",
+    company: "Verizon Wireless",
+    period: "2005 – 2014",
+    summary:
+      "Built reporting, tracking and KPI dashboard tools for operations teams with SQL, VBA, SharePoint and jQuery.",
+    stack: ["SQL", "VBA", "SharePoint", "jQuery"],
+  },
+];
+
+export interface SkillGroup {
+  label: string;
+  /** Short, honest context for the group, shown under the label. */
+  note: string;
+  skills: string[];
+}
+
+export const SKILL_GROUPS: SkillGroup[] = [
+  {
+    label: "Daily drivers",
+    note: "Leading teams with these today",
+    skills: [
+      "TypeScript (strict)",
+      "Vue 3 + Pinia",
+      "Tailwind CSS",
+      "Vite",
+      "Cypress",
+      "Vitest",
+      "GitLab CI/CD",
+    ],
+  },
+  {
+    label: "Shipped in production",
+    note: "Other frameworks delivered to production",
+    skills: [
+      "Angular",
+      "React",
+      "Svelte",
+      "single-spa micro-frontends",
+      "Storybook",
+    ],
+  },
+  {
+    label: "Backend & data",
+    note: "Enough to own the API contract",
+    skills: [
+      "Node.js",
+      "Nest.js",
+      "GraphQL",
+      "REST / OpenAPI",
+      "WebSockets",
+      "PostgreSQL",
+      "SQL Server",
+    ],
+  },
+  {
+    label: "Quality & platform",
+    note: "Guardrails that scale a team",
+    skills: [
+      "WCAG / Section 508",
+      "Design systems (Reka UI)",
+      "Grype + CycloneDX SBOM gates",
+      "CI test sharding",
+    ],
+  },
+];
+
+/** Public repository for this site, linked from the header and widgets. */
+export const REPO_URL = "https://github.com/gihalu/ask-jeebes";
+
+export const PROFILE = {
+  name: "Aaron Wagner",
+  headline: "Frontend Technical Lead",
+  summary:
+    "Leads frontend architecture across four project teams and mentors six developers. Vue 3 and strict TypeScript day to day, with Angular, React and Svelte shipped in production.",
+  highlights: [
+    { value: "4", label: "project teams led" },
+    { value: "6", label: "developers mentored" },
+    { value: "4", label: "frameworks shipped" },
+  ],
+};
+
+/** Starter questions shown before the visitor has asked anything. */
+export const SUGGESTED_QUESTIONS = [
+  "Walk me through his career",
+  "What's his tech stack?",
+  "What has he done as a tech lead?",
+  "How is this site built?",
+];

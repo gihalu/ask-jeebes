@@ -1,78 +1,61 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Briefcase, Calendar } from "lucide-react";
+import { Briefcase } from "lucide-react";
 
-interface TimelineWidgetProps {
-  payload?: any;
-}
+import { CAREER_TIMELINE } from "@/data/profile";
+import { WidgetCard } from "./WidgetCard";
 
-const DEFAULT_TIMELINE = [
-  {
-    role: "Senior Full-Stack Engineer",
-    company: "Aether Labs",
-    period: "2023 - Present",
-    description:
-      "Architected distributed agentic AI workflows and resilient Next.js micro-frontends.",
-  },
-  {
-    role: "Full-Stack Software Engineer",
-    company: "Nexus Technologies",
-    period: "2021 - 2023",
-    description:
-      "Built real-time streaming analytics pipelines and high-throughput REST/gRPC APIs.",
-  },
-  {
-    role: "Frontend Developer",
-    company: "Vanguard Digital",
-    period: "2019 - 2021",
-    description:
-      "Developed accessible, performance-driven web applications with React and TypeScript.",
-  },
-];
-
-export function TimelineWidget({ payload }: TimelineWidgetProps) {
-  const items = payload?.items || DEFAULT_TIMELINE;
-
+export function TimelineWidget() {
   return (
-    <div className="w-full max-w-2xl mx-auto p-6 bg-slate-900/80 rounded-xl border border-slate-800 shadow-xl backdrop-blur-md">
-      <div className="flex items-center gap-2 mb-6 border-b border-slate-800 pb-4">
-        <Briefcase className="w-5 h-5 text-amber-400" />
-        <h2 className="text-lg font-serif font-semibold text-slate-100 tracking-wide">
-          Career Experience Timeline
-        </h2>
-      </div>
-
-      <div className="relative pl-6 space-y-8 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-gradient-to-b before:from-amber-400/80 before:via-amber-400/30 before:to-transparent">
-        {items.map((item: any, idx: number) => (
-          <motion.div
-            key={idx}
+    <WidgetCard
+      id="timeline"
+      icon={Briefcase}
+      title="Experience"
+      description="From operations tooling in 2005 to frontend architecture today."
+    >
+      <ol className="relative space-y-6 pl-7 before:absolute before:bottom-3 before:left-[9px] before:top-3 before:w-0.5 before:bg-gradient-to-b before:from-amber-400/80 before:via-amber-400/30 before:to-transparent">
+        {CAREER_TIMELINE.map((entry, idx) => (
+          <motion.li
+            key={`${entry.company}-${entry.period}`}
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: idx * 0.15, duration: 0.4 }}
-            className="relative group"
+            transition={{ delay: idx * 0.1, duration: 0.35 }}
+            className="relative"
           >
-            <div className="absolute -left-[31px] top-1.5 w-3 h-3 rounded-full bg-amber-400 ring-4 ring-slate-950 group-hover:scale-125 transition-transform" />
-            <div className="bg-slate-950/80 border border-slate-800/90 p-4 rounded-lg hover:border-amber-400/40 transition-colors">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                <h3 className="text-base font-medium text-slate-100">
-                  {item.role}
-                </h3>
-                <span className="flex items-center gap-1 text-xs text-amber-300 font-mono bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/25">
-                  <Calendar className="w-3 h-3" />
-                  {item.period}
-                </span>
-              </div>
-              <p className="text-xs text-amber-200/90 font-serif mb-2">
-                {item.company}
+            <div
+              aria-hidden
+              className={`absolute -left-7 top-2 h-[18px] w-[18px] rounded-full ring-4 ring-slate-900 ${
+                idx === 0
+                  ? "bg-amber-400"
+                  : "border-2 border-amber-400/70 bg-slate-900"
+              }`}
+            />
+            <article className="rounded-xl border border-slate-800 bg-slate-950/70 p-5 transition-colors hover:border-amber-400/40">
+              <p className="font-mono text-sm text-amber-300">{entry.period}</p>
+              <h3 className="mt-1 text-lg font-semibold text-slate-100">
+                {entry.role}
+              </h3>
+              <p className="font-serif text-base text-amber-100/80">
+                {entry.company}
               </p>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                {item.description}
+              <p className="mt-3 text-base leading-relaxed text-slate-300">
+                {entry.summary}
               </p>
-            </div>
-          </motion.div>
+              <ul aria-label="Main tools" className="mt-4 flex flex-wrap gap-2">
+                {entry.stack.map((tool) => (
+                  <li
+                    key={tool}
+                    className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 text-sm text-slate-300"
+                  >
+                    {tool}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          </motion.li>
         ))}
-      </div>
-    </div>
+      </ol>
+    </WidgetCard>
   );
 }
