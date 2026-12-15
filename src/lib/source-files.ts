@@ -10,7 +10,38 @@ export const SOURCE_FILES = {
   chat: {
     label: "Chat page",
     path: "src/app/page.tsx",
-    related: ["loading"],
+    related: [
+      "use-chat",
+      "chat-header",
+      "message-list",
+      "chat-input",
+      "details-panel",
+    ],
+  },
+  "use-chat": {
+    label: "useChat hook",
+    path: "src/hooks/use-chat.ts",
+    related: ["chat"],
+  },
+  "chat-header": {
+    label: "Chat header",
+    path: "src/components/chat/ChatHeader.tsx",
+    related: ["chat", "view-source"],
+  },
+  "message-list": {
+    label: "Message list",
+    path: "src/components/chat/MessageList.tsx",
+    related: ["chat", "use-chat", "loading"],
+  },
+  "chat-input": {
+    label: "Question box",
+    path: "src/components/chat/ChatInput.tsx",
+    related: ["chat"],
+  },
+  "details-panel": {
+    label: "Details tabs",
+    path: "src/components/DetailsPanel.tsx",
+    related: ["chat", "widget-card"],
   },
   overview: {
     label: "Overview panel",

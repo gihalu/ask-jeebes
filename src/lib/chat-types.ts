@@ -1,5 +1,5 @@
 /**
- * Types shared by the chat UI (src/app/page.tsx) and the chat API route
+ * Types shared by the chat UI (src/hooks/use-chat.ts) and the chat API route
  * (src/app/api/chat/route.ts), so both sides agree on the wire format.
  */
 

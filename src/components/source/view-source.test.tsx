@@ -147,7 +147,11 @@ describe("View code mode", () => {
     });
 
     expect(fetchMock).not.toHaveBeenCalledWith("/api/chat", expect.anything());
-    expect(within(viewer()).getByRole("heading").textContent).toBe("Chat page");
+    // The chip sits in the message list, so its file opens rather than the
+    // page's.
+    expect(within(viewer()).getByRole("heading").textContent).toBe(
+      "Message list",
+    );
   });
 
   it("closes the viewer", async () => {
