@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI, SchemaType, type Schema } from "@google/generative-ai";
+import { GoogleGenAI, Type, type Schema } from "@google/genai";
 import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
@@ -35,17 +35,19 @@ GUIDELINES:
 `;
 
 const RESPONSE_SCHEMA: Schema = {
-  type: SchemaType.OBJECT,
+  type: Type.OBJECT,
   properties: {
     text: {
-      type: SchemaType.STRING,
-      description: "Polite, witty, formal butler persona response, capped at 150 words.",
+      type: Type.STRING,
+      description:
+        "Polite, witty, formal butler persona response, capped at 150 words.",
     },
     activeWidget: {
-      type: SchemaType.STRING,
+      type: Type.STRING,
       format: "enum",
       enum: [...WIDGET_IDS],
-      description: "Widget to show alongside the response. Omit when none applies.",
+      description:
+        "Widget to show alongside the response. Omit when none applies.",
     },
   },
   required: ["text"],
@@ -98,26 +100,29 @@ export async function POST(req: Request) {
 
   const validation = validateChatRequest(body);
   if (!validation.ok) {
-    return reply(`Pardon me, but there is a problem with that request: ${validation.error}`, 400);
+    return reply(
+      `Pardon me, but there is a problem with that request: ${validation.error}`,
+      400,
+    );
   }
 
-  const genAI = new GoogleGenerativeAI(apiKey);
+  const ai = new GoogleGenAI({ apiKey });
   const systemInstruction = await getSystemPrompt();
   const contents = toGeminiContents(validation.messages);
 
   for (const modelName of CANDIDATE_MODELS) {
     try {
-      const model = genAI.getGenerativeModel({
+      const response = await ai.models.generateContent({
         model: modelName,
-        systemInstruction,
-        generationConfig: {
+        contents,
+        config: {
+          systemInstruction,
           responseMimeType: "application/json",
           responseSchema: RESPONSE_SCHEMA,
         },
       });
 
-      const result = await model.generateContent({ contents });
-      const parsed: unknown = JSON.parse(result.response.text());
+      const parsed: unknown = JSON.parse(response.text ?? "{}");
       const { text, activeWidget } = (parsed ?? {}) as Record<string, unknown>;
 
       return reply(

@@ -5,8 +5,7 @@ export const MAX_MESSAGES = 20;
 export const MAX_MESSAGE_LENGTH = 1_000;
 
 export type ValidationResult =
-  | { ok: true; messages: ChatMessage[] }
-  | { ok: false; error: string };
+  { ok: true; messages: ChatMessage[] } | { ok: false; error: string };
 
 /**
  * Checks an untrusted request body and returns the conversation in a
@@ -29,10 +28,16 @@ export function validateChatRequest(body: unknown): ValidationResult {
     }
     const { role, content } = message as { role?: unknown; content?: unknown };
     if (role !== "user" && role !== "assistant") {
-      return { ok: false, error: 'Each message role must be "user" or "assistant".' };
+      return {
+        ok: false,
+        error: 'Each message role must be "user" or "assistant".',
+      };
     }
     if (typeof content !== "string" || content.trim() === "") {
-      return { ok: false, error: "Each message needs non-empty string content." };
+      return {
+        ok: false,
+        error: "Each message needs non-empty string content.",
+      };
     }
     if (content.length > MAX_MESSAGE_LENGTH) {
       return {
@@ -47,7 +52,10 @@ export function validateChatRequest(body: unknown): ValidationResult {
   // leading assistant turns (such as the UI's welcome message).
   const firstUser = cleaned.findIndex((m) => m.role === "user");
   if (firstUser === -1) {
-    return { ok: false, error: "The conversation needs at least one user message." };
+    return {
+      ok: false,
+      error: "The conversation needs at least one user message.",
+    };
   }
 
   return { ok: true, messages: cleaned.slice(firstUser) };

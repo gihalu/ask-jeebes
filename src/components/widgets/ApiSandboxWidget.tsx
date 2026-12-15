@@ -6,7 +6,9 @@ import { Terminal, Copy, CheckCircle } from "lucide-react";
 import type { ChatRequest } from "@/lib/chat-types";
 
 const SAMPLE_REQUEST: ChatRequest = {
-  messages: [{ role: "user", content: "Greetings, Jeebes! What does Aaron work on?" }],
+  messages: [
+    { role: "user", content: "Greetings, Jeebes! What does Aaron work on?" },
+  ],
 };
 const SAMPLE_BODY = JSON.stringify(SAMPLE_REQUEST, null, 2);
 
@@ -59,7 +61,9 @@ export function ApiSandboxWidget() {
           ) : (
             <Copy aria-hidden className="w-3.5 h-3.5" />
           )}
-          <span aria-live="polite">{copied ? "Copied curl!" : "Copy curl"}</span>
+          <span aria-live="polite">
+            {copied ? "Copied curl!" : "Copy curl"}
+          </span>
         </button>
       </div>
 

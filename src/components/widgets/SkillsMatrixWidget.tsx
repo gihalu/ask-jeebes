@@ -33,7 +33,9 @@ export function SkillsMatrixWidget() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: idx * 0.1, duration: 0.3 }}
           >
-            <h3 className="text-sm font-medium text-slate-100">{group.label}</h3>
+            <h3 className="text-sm font-medium text-slate-100">
+              {group.label}
+            </h3>
             <p className="text-xs text-slate-400 mb-2">{group.note}</p>
             <ul className="flex flex-wrap gap-2">
               {group.skills.map((skill) => (

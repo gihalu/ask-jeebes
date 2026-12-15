@@ -60,17 +60,31 @@ npm run dev
 
 Then open http://localhost:3000.
 
-| Variable         | Required | What it does                                                    |
-| ---------------- | -------- | --------------------------------------------------------------- |
-| `GEMINI_API_KEY` | Yes      | Server-only key for the Gemini API. Never sent to the browser.  |
-| `GEMINI_MODEL`   | No       | A model to try before the built-in fallback list.               |
+| Variable         | Required | What it does                                                   |
+| ---------------- | -------- | -------------------------------------------------------------- |
+| `GEMINI_API_KEY` | Yes      | Server-only key for the Gemini API. Never sent to the browser. |
+| `GEMINI_MODEL`   | No       | A model to try before the built-in fallback list.              |
 
 ## Stack
 
-Next.js (App Router) · React 19 · TypeScript (strict) · Tailwind CSS · Motion · Gemini via `@google/generative-ai` · deployed on Vercel
+Next.js (App Router) · React 19 · TypeScript (strict) · Tailwind CSS · Motion · Gemini via `@google/genai` · deployed on Vercel
+
+## Scripts
+
+| Command             | What it does                                  |
+| ------------------- | --------------------------------------------- |
+| `npm run dev`       | Start the dev server                          |
+| `npm test`          | Run the Vitest unit and route tests           |
+| `npm run lint`      | ESLint with the Next.js and React Hooks rules |
+| `npm run typecheck` | Generate Next.js route types, then run `tsc`  |
+| `npm run build`     | Production build                              |
+
+CI runs lint, typecheck and tests on every pull request.
+
+TypeScript is pinned to 6.x for now because typescript-eslint doesn't yet support the TypeScript 7 native compiler.
 
 ## What's next
 
-- Unit tests for the request validation, and component tests for the chat flow
 - Rate limiting per visitor on `/api/chat`
 - Streaming replies so the first words appear sooner
+- One end-to-end test of the chat flow

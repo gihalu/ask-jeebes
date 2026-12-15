@@ -75,12 +75,26 @@ export const SKILL_GROUPS: SkillGroup[] = [
   {
     label: "Shipped in production",
     note: "Other frameworks I've delivered with",
-    skills: ["Angular", "React", "Svelte", "single-spa micro-frontends", "Storybook"],
+    skills: [
+      "Angular",
+      "React",
+      "Svelte",
+      "single-spa micro-frontends",
+      "Storybook",
+    ],
   },
   {
     label: "Backend & data",
     note: "Enough to own the API contract",
-    skills: ["Node.js", "Nest.js", "GraphQL", "REST / OpenAPI", "WebSockets", "PostgreSQL", "SQL Server"],
+    skills: [
+      "Node.js",
+      "Nest.js",
+      "GraphQL",
+      "REST / OpenAPI",
+      "WebSockets",
+      "PostgreSQL",
+      "SQL Server",
+    ],
   },
   {
     label: "Quality & platform",

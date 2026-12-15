@@ -36,14 +36,20 @@ export function TimelineWidget() {
             />
             <article className="bg-slate-950/80 border border-slate-800/90 p-4 rounded-lg hover:border-amber-400/40 transition-colors">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                <h3 className="text-base font-medium text-slate-100">{entry.role}</h3>
+                <h3 className="text-base font-medium text-slate-100">
+                  {entry.role}
+                </h3>
                 <span className="flex items-center gap-1 text-xs text-amber-300 font-mono bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/25">
                   <Calendar aria-hidden className="w-3 h-3" />
                   {entry.period}
                 </span>
               </div>
-              <p className="text-xs text-amber-200/90 font-serif mb-2">{entry.company}</p>
-              <p className="text-xs text-slate-300 leading-relaxed">{entry.summary}</p>
+              <p className="text-xs text-amber-200/90 font-serif mb-2">
+                {entry.company}
+              </p>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                {entry.summary}
+              </p>
             </article>
           </motion.li>
         ))}

@@ -15,7 +15,8 @@ export type WidgetId = (typeof WIDGET_IDS)[number];
 
 export function isWidgetId(value: unknown): value is WidgetId {
   return (
-    typeof value === "string" && (WIDGET_IDS as readonly string[]).includes(value)
+    typeof value === "string" &&
+    (WIDGET_IDS as readonly string[]).includes(value)
   );
 }
 

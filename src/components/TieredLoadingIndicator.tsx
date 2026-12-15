@@ -42,53 +42,45 @@ function getRandomDuration(minSeconds: number, maxSeconds: number): number {
   );
 }
 
+/**
+ * Shown while Jeebes is thinking. The message gets more apologetic the longer
+ * a reply takes: tier 1 at once, tier 2 after 10-15s, tier 3 after another
+ * 30-45s. It mounts fresh for every request, so it always starts at tier 1.
+ */
 export function TieredLoadingIndicator() {
-  const [currentMessage, setCurrentMessage] = useState<string>(() =>
+  const [currentMessage, setCurrentMessage] = useState(() =>
     getRandomItem(TIER_1_MESSAGES),
   );
-  const [tier, setTier] = useState<1 | 2 | 3>(1);
 
   useEffect(() => {
-    let active = true;
-    let t2Timer: ReturnType<typeof setTimeout> | null = null;
+    let tier3Timer: ReturnType<typeof setTimeout> | undefined;
 
-    // Reset to Tier 1 on mount
-    const t1Msg = getRandomItem(TIER_1_MESSAGES);
-    setCurrentMessage(t1Msg);
-    setTier(1);
-
-    // Tier 1 Timer: 10 - 15 seconds
-    const t1Duration = getRandomDuration(10, 15);
-    const t1Timer = setTimeout(() => {
-      if (!active) return;
-      const t2Msg = getRandomItem(TIER_2_MESSAGES);
-      setCurrentMessage(t2Msg);
-      setTier(2);
-
-      // Tier 2 Timer: 30 - 45 seconds
-      const t2Duration = getRandomDuration(30, 45);
-      t2Timer = setTimeout(() => {
-        if (!active) return;
-        const t3Msg = getRandomItem(TIER_3_MESSAGES);
-        setCurrentMessage(t3Msg);
-        setTier(3);
-        // Tier 3 has no further timer and persists until unmounted
-      }, t2Duration);
-    }, t1Duration);
+    const tier2Timer = setTimeout(
+      () => {
+        setCurrentMessage(getRandomItem(TIER_2_MESSAGES));
+        tier3Timer = setTimeout(
+          () => setCurrentMessage(getRandomItem(TIER_3_MESSAGES)),
+          getRandomDuration(30, 45),
+        );
+      },
+      getRandomDuration(10, 15),
+    );
 
     return () => {
-      active = false;
-      clearTimeout(t1Timer);
-      if (t2Timer) clearTimeout(t2Timer);
+      clearTimeout(tier2Timer);
+      clearTimeout(tier3Timer);
     };
   }, []);
 
   return (
     <div className="flex items-center gap-2.5 text-amber-300 text-xs italic font-serif p-2.5 rounded-lg bg-amber-500/5 border border-amber-400/20 shadow-sm max-w-[95%]">
-      <Loader2 className="w-4 h-4 animate-spin text-amber-400 shrink-0" />
+      <Loader2
+        aria-hidden
+        className="w-4 h-4 animate-spin text-amber-400 shrink-0"
+      />
       <AnimatePresence mode="wait">
         <motion.span
-          key={`${tier}-${currentMessage}`}
+          key={currentMessage}
           initial={{ opacity: 0, y: 3 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -3 }}

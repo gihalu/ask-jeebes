@@ -65,7 +65,11 @@ export default function Home() {
     const text = input.trim();
     if (!text || isLoading) return;
 
-    const userMessage: Message = { id: crypto.randomUUID(), role: "user", content: text };
+    const userMessage: Message = {
+      id: crypto.randomUUID(),
+      role: "user",
+      content: text,
+    };
     const history = [...messages, userMessage];
 
     setInput("");
@@ -115,7 +119,9 @@ export default function Home() {
                     Digital Butler
                   </span>
                 </h1>
-                <p className="text-xs text-slate-400">Portfolio & Credentials Concierge</p>
+                <p className="text-xs text-slate-400">
+                  Portfolio & Credentials Concierge
+                </p>
               </div>
             </div>
           </header>
@@ -141,7 +147,11 @@ export default function Home() {
                         : "bg-amber-500/15 border-amber-400/30 text-amber-400"
                     }`}
                   >
-                    {isUser ? <User className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
+                    {isUser ? (
+                      <User className="w-4 h-4" />
+                    ) : (
+                      <Sparkles className="w-4 h-4" />
+                    )}
                   </div>
 
                   <div
@@ -151,7 +161,9 @@ export default function Home() {
                         : "bg-slate-900 border-slate-700/80 text-slate-100 rounded-tl-none font-serif"
                     }`}
                   >
-                    <span className="sr-only">{isUser ? "You said: " : "Jeebes said: "}</span>
+                    <span className="sr-only">
+                      {isUser ? "You said: " : "Jeebes said: "}
+                    </span>
                     {msg.content}
                   </div>
                 </div>

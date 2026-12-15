@@ -55,7 +55,9 @@ export function ArchitectureWidget() {
             <span className="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-semibold">
               Step {idx + 1}
             </span>
-            <h3 className="text-sm font-medium text-slate-100 mt-1">{step.title}</h3>
+            <h3 className="text-sm font-medium text-slate-100 mt-1">
+              {step.title}
+            </h3>
             <p className="text-xs text-slate-300 mt-1">{step.desc}</p>
             {idx < STEPS.length - 1 && (
               <ArrowRight
