@@ -21,7 +21,7 @@ export const CAREER_TIMELINE: TimelineEntry[] = [
     company: "Enlighten, a Huntington Ingalls Industries company",
     period: "2021 – Present",
     summary:
-      "Leads frontend architecture for one project team building four sub-applications, mentors developers, and keeps one build compliant across several isolated, high-security environments.",
+      "Leads frontend architecture for one project team building four sub-applications, mentors developers on the team and across other projects, and keeps one build compliant across several isolated, high-security environments.",
     stack: ["Vue 3", "TypeScript", "Tailwind CSS", "Cypress", "GitLab CI"],
   },
   {
@@ -80,6 +80,19 @@ export const SKILL_GROUPS: SkillGroup[] = [
     ],
   },
   {
+    label: "AI-assisted engineering",
+    note: "Building with coding agents, and building for them",
+    skills: [
+      "Claude Code",
+      "Gemini CLI",
+      "OpenCode",
+      "Several LLMs",
+      "Agent skills & custom commands",
+      "Custom agents & guided workflows",
+      "Gemini API (this site)",
+    ],
+  },
+  {
     label: "Shipped in production",
     note: "Other frameworks delivered to production",
     skills: ["Angular", "React", "single-spa micro-frontends", "Storybook"],
@@ -116,11 +129,11 @@ export const PROFILE = {
   name: "Aaron Wagner",
   headline: "Frontend Technical Lead",
   summary:
-    "Leads frontend architecture for a project team building four sub-applications, and mentors the developers on it. Vue 3 and strict TypeScript day to day, with Angular and React also shipped in production.",
+    "Leads frontend architecture for a project team and mentors developers on it and across other projects. Vue 3 and strict TypeScript day to day, Angular and React shipped in production, and hands-on with AI coding agents, from custom skills to guided agent workflows.",
   highlights: [
-    { value: "4", label: "sub-apps on one architecture" },
-    { value: "12+", label: "years building web apps" },
+    { value: "15+", label: "years building web apps" },
     { value: "3", label: "frameworks shipped" },
+    { value: "3", label: "AI coding agents, plus custom skills" },
   ],
 };
 
@@ -129,5 +142,6 @@ export const SUGGESTED_QUESTIONS = [
   "Walk me through Aaron's career",
   "What's Aaron's tech stack?",
   "What has Aaron done as a tech lead?",
+  "How does Aaron work with AI?",
   "How is this site built?",
 ];
