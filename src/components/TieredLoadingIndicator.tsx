@@ -50,7 +50,7 @@ export function TieredLoadingIndicator() {
 
   useEffect(() => {
     let active = true;
-    let t2Timer: NodeJS.Timeout | null = null;
+    let t2Timer: ReturnType<typeof setTimeout> | null = null;
 
     // Reset to Tier 1 on mount
     const t1Msg = getRandomItem(TIER_1_MESSAGES);
