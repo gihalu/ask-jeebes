@@ -163,7 +163,9 @@ describe("POST /api/chat", () => {
       const timeouts = generateContent.mock.calls.map(
         ([args]) => args.config.httpOptions.timeout,
       );
-      expect(timeouts[0]).toBe(MODEL_TIMEOUT_MS);
+      // Gemini rejects a deadline under 10 seconds, so no model gets less.
+      expect(timeouts.every((t: number) => t === MODEL_TIMEOUT_MS)).toBe(true);
+      expect(MODEL_TIMEOUT_MS).toBeGreaterThanOrEqual(10_000);
       expect(
         timeouts.reduce((a: number, b: number) => a + b, 0),
       ).toBeLessThanOrEqual(TOTAL_BUDGET_MS);

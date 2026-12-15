@@ -22,7 +22,11 @@ const RESUME_PATH = path.join(process.cwd(), "src", "data", "public-resume.md");
  */
 export const GEMINI_API_VERSION = "v1beta";
 
-/** How long to wait on one model before trying the next. */
+/**
+ * How long to wait on one model before trying the next. The SDK sends this to
+ * Gemini as the request deadline, and Gemini rejects any deadline under 10
+ * seconds with a 400, so this is also the shortest timeout a model can get.
+ */
 export const MODEL_TIMEOUT_MS = 10_000;
 
 /** How long a visitor waits in total before Jeebes gives up. */
@@ -206,8 +210,8 @@ export async function POST(req: Request) {
   const failures: string[] = [];
   const deadline = Date.now() + TOTAL_BUDGET_MS;
   for (const modelName of candidateModels()) {
-    const remaining = deadline - Date.now();
-    if (remaining < 1_000) {
+    // A shorter deadline would be rejected outright, so stop instead.
+    if (deadline - Date.now() < MODEL_TIMEOUT_MS) {
       failures.push(`${modelName}: skipped, out of time`);
       continue;
     }
@@ -216,8 +220,7 @@ export async function POST(req: Request) {
         model: modelName,
         contents,
         config: {
-          // The last models get whatever time is left, not a full slot.
-          httpOptions: { timeout: Math.min(MODEL_TIMEOUT_MS, remaining) },
+          httpOptions: { timeout: MODEL_TIMEOUT_MS },
           systemInstruction,
           responseMimeType: "application/json",
           responseSchema: RESPONSE_SCHEMA,
