@@ -102,13 +102,14 @@ export const HIGHLIGHTS: Highlight[] = [
     tags: ["AI agents", "Developer experience"],
   },
   {
-    title: "JavaScript to strict TypeScript",
+    title: "A test pipeline from an hour to under 12 minutes",
     problem:
-      "Two legacy JavaScript apps had silent runtime errors and frequent null crashes while parsing data.",
+      "The test suites took over an hour, because hundreds of mock files loaded up front and the end-to-end tests ran one after another on a single node.",
     action:
-      "Led their conversion to strict TypeScript, typed every API payload, and added type checks to the GitLab CI build.",
-    result: "Runtime type-mismatch crashes in production stopped.",
-    tags: ["TypeScript", "GitLab CI"],
+      "Built a small index so each mock file loads only when a test asks for it, and split the end-to-end tests evenly across five parallel GitLab CI nodes.",
+    result:
+      "The pipeline went from over 60 minutes to under 12, so developers hear back on a change far sooner.",
+    tags: ["GitLab CI", "End-to-end tests", "Test performance"],
   },
 ];
 
