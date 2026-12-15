@@ -37,7 +37,7 @@ const WELCOME_MESSAGE: Message = {
   id: "welcome",
   role: "assistant",
   content:
-    "Good day! I am Jeebes, Mr. Wagner's digital butler. Ask me anything about his experience, his skills, or how this very site was built.",
+    "Good day! I am Jeebes, Aaron Wagner's digital butler. Ask me anything about Aaron's experience and skills, or how this very site was built.",
 };
 
 const CONNECTION_ERROR =
@@ -79,9 +79,27 @@ export default function Home() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const isFirstRender = useRef(true);
+
+  // When the view switches (on phones, one hides the other), move keyboard
+  // and screen reader focus with it instead of leaving it on a hidden button.
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    if (mobileView === "details") panelRef.current?.focus();
+    else inputRef.current?.focus();
+  }, [mobileView]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    messagesEndRef.current?.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
   }, [messages, isLoading]);
 
   const addAssistantMessage = (content: string, widget: WidgetId | null) =>
@@ -202,6 +220,7 @@ export default function Home() {
                 <Code2 aria-hidden className="h-4 w-4" />
                 <span className="hidden sm:inline">Source</span>
                 <span className="sr-only sm:hidden">View source on GitHub</span>
+                <span className="sr-only">(opens in a new tab)</span>
               </a>
               <button
                 type="button"
@@ -259,7 +278,9 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={() => showWidget(msg.widget ?? null)}
-                        className="mt-2 flex items-center gap-1.5 rounded-md border border-amber-400/30 bg-amber-500/10 px-3 py-1.5 text-sm text-amber-200 transition-colors hover:bg-amber-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                        // Beside the chat on wide screens the panel may already
+                        // be showing, where this button would do nothing.
+                        className={`${msg.widget === activeWidget ? "lg:hidden" : ""} mt-2 flex items-center gap-1.5 rounded-md border border-amber-400/30 bg-amber-500/10 px-3 py-1.5 text-sm text-amber-200 transition-colors hover:bg-amber-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400`}
                       >
                         Open {WIDGET_LABELS[msg.widget]}
                         <ArrowRight aria-hidden className="h-4 w-4" />
@@ -279,7 +300,7 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={() => void sendMessage(question)}
-                        className="rounded-full border border-slate-700 bg-slate-900 px-3.5 py-1.5 text-sm text-slate-200 transition-colors hover:border-amber-400/50 hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                        className="rounded-full border border-slate-500 bg-slate-900 px-3.5 py-1.5 text-sm text-slate-200 transition-colors hover:border-amber-400/50 hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                       >
                         {question}
                       </button>
@@ -309,7 +330,7 @@ export default function Home() {
               autoComplete="off"
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about experience, skills or this site..."
-              className="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-base text-slate-100 transition-all placeholder:text-slate-500 focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400"
+              className="flex-1 rounded-lg border border-slate-500 bg-slate-900 px-4 py-3 text-base text-slate-100 transition-all placeholder:text-slate-400 focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400"
             />
             <button
               type="submit"
@@ -359,7 +380,15 @@ export default function Home() {
             })}
           </nav>
 
-          <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-8 lg:py-10">
+          <p aria-live="polite" className="sr-only">
+            {`Showing ${activeWidget ? WIDGET_LABELS[activeWidget] : "Overview"}`}
+          </p>
+
+          <div
+            ref={panelRef}
+            tabIndex={-1}
+            className="flex-1 overflow-y-auto px-4 py-6 focus:outline-none sm:px-8 lg:py-10"
+          >
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeWidget ?? "overview"}

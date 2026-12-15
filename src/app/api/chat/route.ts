@@ -15,6 +15,9 @@ const RESUME_PATH = path.join(process.cwd(), "src", "data", "public-resume.md");
  */
 export const GEMINI_API_VERSION = "v1beta";
 
+/** How long to wait on one model before trying the next. */
+export const MODEL_TIMEOUT_MS = 15_000;
+
 /**
  * Models to try, in order, taken from the stable list at
  * https://ai.google.dev/gemini-api/docs/models. GEMINI_MODEL in the
@@ -127,7 +130,13 @@ export async function POST(req: Request) {
     );
   }
 
-  const ai = new GoogleGenAI({ apiKey, apiVersion: GEMINI_API_VERSION });
+  const ai = new GoogleGenAI({
+    apiKey,
+    apiVersion: GEMINI_API_VERSION,
+    // A busy model answers 503 at once and the loop moves on. A slow one is
+    // cut off here so the visitor isn't left waiting on it.
+    httpOptions: { timeout: MODEL_TIMEOUT_MS },
+  });
   const systemInstruction = await getSystemPrompt();
   const contents = toGeminiContents(validation.messages);
 

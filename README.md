@@ -29,7 +29,7 @@ A few decisions worth calling out:
 - **Answers are grounded.** The system prompt includes [`src/data/public-resume.md`](src/data/public-resume.md) and tells the model to say so when the resume doesn't cover a question, rather than guess.
 - **Model fallback on the v1beta API.** The route tries each model in turn and logs one line naming every failure. It pins the Gemini API to v1beta, because the SDK's default v1 doesn't serve newer models or the `gemini-flash-latest` alias.
 - **Useful without the model.** Every panel can be opened from the tab bar, so a visitor can browse the experience, skills and architecture even if Gemini is slow or down.
-- **Accessible by default.** The conversation is a live region, controls are labelled, and animation respects the visitor's reduced-motion setting.
+- **Accessible by default.** The page targets WCAG 2.1 AA, the standard Section 508 points to. Text and control borders were measured against their backgrounds (body text 7:1 or better, input borders over 3:1). The conversation is a live region, panel changes are announced, focus follows the view on phones, every control is labelled and reachable by keyboard, and animation respects the visitor's reduced-motion setting. [`src/app/a11y.test.tsx`](src/app/a11y.test.tsx) runs axe-core against the page and every panel in CI. jsdom can't compute colors, so contrast isn't part of that check.
 
 ## Project layout
 

@@ -21,7 +21,7 @@ export const CAREER_TIMELINE: TimelineEntry[] = [
     company: "Enlighten, a Huntington Ingalls Industries company",
     period: "2021 – Present",
     summary:
-      "Leads frontend architecture across four project teams and mentors six developers, keeping one build compliant across several isolated, high-security environments.",
+      "Leads frontend architecture for one project team building four sub-applications, mentors developers, and keeps one build compliant across several isolated, high-security environments.",
     stack: ["Vue 3", "TypeScript", "Tailwind CSS", "Cypress", "GitLab CI"],
   },
   {
@@ -68,7 +68,7 @@ export interface SkillGroup {
 export const SKILL_GROUPS: SkillGroup[] = [
   {
     label: "Daily drivers",
-    note: "Leading teams with these today",
+    note: "Used every day on the current project",
     skills: [
       "TypeScript (strict)",
       "Vue 3 + Pinia",
@@ -82,13 +82,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
   {
     label: "Shipped in production",
     note: "Other frameworks delivered to production",
-    skills: [
-      "Angular",
-      "React",
-      "Svelte",
-      "single-spa micro-frontends",
-      "Storybook",
-    ],
+    skills: ["Angular", "React", "single-spa micro-frontends", "Storybook"],
   },
   {
     label: "Backend & data",
@@ -122,18 +116,18 @@ export const PROFILE = {
   name: "Aaron Wagner",
   headline: "Frontend Technical Lead",
   summary:
-    "Leads frontend architecture across four project teams and mentors six developers. Vue 3 and strict TypeScript day to day, with Angular, React and Svelte shipped in production.",
+    "Leads frontend architecture for a project team building four sub-applications, and mentors the developers on it. Vue 3 and strict TypeScript day to day, with Angular and React also shipped in production.",
   highlights: [
-    { value: "4", label: "project teams led" },
-    { value: "6", label: "developers mentored" },
-    { value: "4", label: "frameworks shipped" },
+    { value: "4", label: "sub-apps on one architecture" },
+    { value: "12+", label: "years building web apps" },
+    { value: "3", label: "frameworks shipped" },
   ],
 };
 
 /** Starter questions shown before the visitor has asked anything. */
 export const SUGGESTED_QUESTIONS = [
-  "Walk me through his career",
-  "What's his tech stack?",
-  "What has he done as a tech lead?",
+  "Walk me through Aaron's career",
+  "What's Aaron's tech stack?",
+  "What has Aaron done as a tech lead?",
   "How is this site built?",
 ];

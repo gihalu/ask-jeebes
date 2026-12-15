@@ -96,7 +96,7 @@ export function ApiSandboxWidget() {
           value={question}
           maxLength={MAX_MESSAGE_LENGTH}
           onChange={(e) => setQuestion(e.target.value)}
-          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-base text-slate-100 focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400"
+          className="w-full rounded-lg border border-slate-500 bg-slate-950 px-4 py-3 text-base text-slate-100 focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400"
         />
         <div className="flex flex-wrap gap-2">
           <button
@@ -105,7 +105,10 @@ export function ApiSandboxWidget() {
             className="flex items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-500/20 px-4 py-2 text-sm font-medium text-amber-200 transition-colors hover:bg-amber-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 disabled:opacity-50"
           >
             {isSending ? (
-              <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
+              <Loader2
+                aria-hidden
+                className="h-4 w-4 motion-safe:animate-spin"
+              />
             ) : (
               <Play aria-hidden className="h-4 w-4" />
             )}
@@ -114,7 +117,7 @@ export function ApiSandboxWidget() {
           <button
             type="button"
             onClick={handleCopy}
-            className="flex items-center gap-2 rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-200 transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            className="flex items-center gap-2 rounded-lg border border-slate-500 px-4 py-2 text-sm text-slate-200 transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           >
             {copied ? (
               <CheckCircle aria-hidden className="h-4 w-4 text-emerald-400" />

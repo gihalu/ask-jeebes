@@ -16,7 +16,8 @@ vi.mock("@google/genai", async (importOriginal) => {
   };
 });
 
-const { POST, candidateModels, GEMINI_API_VERSION } = await import("./route");
+const { POST, candidateModels, GEMINI_API_VERSION, MODEL_TIMEOUT_MS } =
+  await import("./route");
 
 function chatRequest(body: unknown) {
   return new Request("http://localhost/api/chat", {
@@ -95,14 +96,17 @@ describe("POST /api/chat", () => {
     expect(generateContent).toHaveBeenCalledTimes(2);
   });
 
-  it("calls the v1beta API, which serves current models and aliases", async () => {
+  it("calls the v1beta API with a per-model timeout", async () => {
     generateContent.mockResolvedValue({ text: JSON.stringify({ text: "Hi" }) });
 
     await POST(chatRequest(question));
 
     expect(GEMINI_API_VERSION).toBe("v1beta");
     expect(clientOptions).toHaveBeenCalledWith(
-      expect.objectContaining({ apiVersion: "v1beta" }),
+      expect.objectContaining({
+        apiVersion: "v1beta",
+        httpOptions: { timeout: MODEL_TIMEOUT_MS },
+      }),
     );
   });
 
