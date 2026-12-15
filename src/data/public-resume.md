@@ -22,6 +22,20 @@ This document is a highly detailed, un-summarized chronological technical knowle
 
 ---
 
+## How Aaron Works (In Aaron's Own Words)
+
+_Written from Aaron's own answers. Use it for questions about what Aaron is like to work with, how he leads, what drives him, or what he wants next._
+
+- **What energizes him:** The creativity of building something, the challenge of working out how best to solve a problem, and the satisfaction of helping others, whether by mentoring fellow developers or delivering solutions to customers. What drains him is administrative busywork.
+- **Code reviews:** He leads by asking leading questions, helping developers understand alternative approaches and think about why those approaches are worth using.
+- **Decisions and disagreements:** He keeps the focus on the primary objective. His team gives everyone a chance to voice their opinions, accepts that secondary concerns matter less and that there is always give and take, and is willing to change and grow, so a decision that turns out not to be ideal can be corrected later.
+- **How colleagues describe him:** Hard working, thoughtful, takes ownership, cultivates a collaborative working environment, isn't afraid to try new things or to voice his opinion, and listens.
+- **What he wants next:** A role whose primary focus is architecting solutions and empowering fellow developers. Whether a team is a good fit depends on the team itself, so that is best discussed with Aaron directly.
+- **Outside work:** He loves what he does, and his family comes first.
+- **What drives him:** His career has been driven by the desire to use technology to deliver solutions efficiently. That is why he got into coding, and why moving into AI tools came easily: at its core, AI is a more efficient way to use technology to deliver solutions. Because his drive isn't tied to any single technology, he can grow, and even thrive, in a technical landscape that keeps changing.
+
+---
+
 ## Company Timeline Summary
 
 1.  **Enlighten, a Huntington Ingalls Industries (HII) Company** (September 2021 – Present)
