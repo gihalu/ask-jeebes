@@ -1,0 +1,55 @@
+import type { WidgetId } from "@/lib/chat-types";
+import { normalizeQuestion } from "@/lib/questions";
+import { SUGGESTED_QUESTIONS, type SuggestedQuestion } from "./profile";
+
+export interface PreparedAnswer {
+  text: string;
+  activeWidget: WidgetId | null;
+}
+
+/**
+ * Written-ahead answers to the suggested questions, used only when Gemini
+ * can't answer (an outage, a used-up free tier or a missing key). They are
+ * drawn from public-resume.md and profile.ts, so keep them in step with both.
+ * A test keeps them under the same 150-word limit the model has.
+ */
+export const PREPARED_ANSWERS = {
+  "Walk me through Aaron's career": {
+    activeWidget: "timeline",
+    text: "Certainly. Aaron began at Verizon Wireless in 2005, building reporting, tracking and dashboard tools with SQL, VBA and SharePoint while moving from coordinator to systems consultant. From 2014 Aaron worked as a SharePoint developer, then spent 2016 to 2020 at BMW Manufacturing building Vue.js portals on Nest.js and GraphQL. At BMW Financial Services, Aaron co-architected a micro-frontend migration and an Angular component library. Since 2021 Aaron has been a Frontend Technical Lead at Enlighten, an HII company, leading frontend architecture for one project team and mentoring developers on that team and across other projects. The Experience panel has each role in order.",
+  },
+  "What's Aaron's tech stack?": {
+    activeWidget: "skills-matrix",
+    text: "Day to day, Aaron works in Vue 3 with Pinia, strict TypeScript, Tailwind CSS and Vite, tests with Cypress and Vitest, and ships through GitLab CI/CD. Aaron has also shipped Angular and React to production, built single-spa micro-frontends and Storybook component libraries, and knows enough Node.js, Nest.js, GraphQL and PostgreSQL to own the API contract. More recently that toolkit includes AI coding agents such as Claude Code, Gemini CLI and OpenCode. The Skills panel lays it all out.",
+  },
+  "What has Aaron done as a tech lead?": {
+    activeWidget: "timeline",
+    text: "A good deal. At Enlighten, Aaron leads frontend architecture for one project team building four sub-applications, and mentors developers at every level on that team and across other projects. Aaron moved the core platform from Vue 2 to the Vue 3 Composition API with no downtime or missed releases, converted legacy JavaScript to strict TypeScript with type checks in CI, and cut the test pipeline from over 60 minutes to under 12 with lazy mocking and sharding. Aaron also led the company's frontend guild, whose showcases made up over two-thirds of the organization's technical events in 2025.",
+  },
+  "How does Aaron work with AI?": {
+    activeWidget: "skills-matrix",
+    text: "Hands-on, and in some depth. Aaron works with Claude Code, Gemini CLI and OpenCode across several models, and writes what makes agents useful in a real codebase: agent skills, custom agents, custom commands and guided workflows that carry a project's conventions and repeatable steps. At work, Aaron restructured the team's AI developer playbooks into local guides that agents must consult before changing code, which sharply cut linting and formatting violations, and has given tech talks on using agentic AI tools securely. This site is another example: a Gemini-powered chat with structured output and model fallback.",
+  },
+  "How is this site built?": {
+    activeWidget: "architecture",
+    text: "I am glad you asked. This site is a Next.js App Router app with React 19, strict TypeScript and Tailwind CSS, hosted on Vercel. Your question goes to a server route that checks it, then to Google's Gemini, which answers from Aaron's public resume in structured JSON and may name one panel to show. The panels render fixed, typed data, so the model can't invent a job. When Gemini is unavailable, the route tries other models and then falls back to prepared answers like this one. Turn on View code at the top to read the TypeScript behind any part of the page.",
+  },
+} as const satisfies Record<SuggestedQuestion, PreparedAnswer>;
+
+/** Shown when Gemini is unavailable and no prepared answer fits. */
+export const UNAVAILABLE_REPLY =
+  "My apologies, but my connection to the archive is down at the moment, so I can't take new questions. I do have answers ready for the suggested questions, and the panels beside me hold Aaron's experience, skills and how this site is built.";
+
+const BY_NORMALIZED = new Map<string, PreparedAnswer>(
+  SUGGESTED_QUESTIONS.map((question) => [
+    normalizeQuestion(question),
+    PREPARED_ANSWERS[question],
+  ]),
+);
+
+/** The prepared answer for a question, if it is one of the suggested ones. */
+export function findPreparedAnswer(
+  question: string,
+): PreparedAnswer | undefined {
+  return BY_NORMALIZED.get(normalizeQuestion(question));
+}

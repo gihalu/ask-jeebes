@@ -11,7 +11,8 @@ const DEFAULT_QUESTION = "Greetings, Jeebes! What does Aaron work on?";
 
 const RESPONSE_SHAPE = `{
   "text": string,
-  "activeWidget": "timeline" | "skills-matrix" | "api-sandbox" | "architecture" | null
+  "activeWidget": "timeline" | "skills-matrix" | "api-sandbox" | "architecture" | null,
+  "origin": "model" | "saved" | "prepared" | "unavailable" | "error"
 }`;
 
 interface LiveResult {
@@ -73,8 +74,8 @@ export function ApiSandboxWidget() {
 
   const statusTone =
     result && result.status >= 200 && result.status < 300
-      ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-      : "border-red-500/40 bg-red-500/15 text-red-300";
+      ? "border-emerald-400 bg-emerald-400 text-slate-950"
+      : "border-red-400 bg-red-400 text-slate-950";
 
   return (
     <WidgetCard
@@ -97,13 +98,13 @@ export function ApiSandboxWidget() {
           value={question}
           maxLength={MAX_MESSAGE_LENGTH}
           onChange={(e) => setQuestion(e.target.value)}
-          className="w-full rounded-lg border border-slate-500 bg-slate-950 px-4 py-3 text-base text-slate-100 focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400"
+          className="w-full rounded-lg border border-slate-500 bg-slate-800 px-4 py-3 text-base text-white focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400"
         />
         <div className="flex flex-wrap gap-2">
           <button
             type="submit"
             disabled={isSending}
-            className="flex items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-500/20 px-4 py-2 text-sm font-medium text-amber-200 transition-colors hover:bg-amber-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 disabled:opacity-50"
+            className="flex items-center gap-2 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 disabled:bg-slate-700 disabled:text-slate-300"
           >
             {isSending ? (
               <Loader2
@@ -134,11 +135,11 @@ export function ApiSandboxWidget() {
         <div>
           <h3 className="mb-2 flex items-center gap-2 font-sans text-base font-medium text-slate-200">
             Request
-            <span className="rounded border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-300">
+            <span className="rounded bg-emerald-400 px-2 py-0.5 font-mono text-xs font-semibold text-slate-950">
               POST /api/chat
             </span>
           </h3>
-          <pre className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-950 p-4 leading-relaxed text-slate-200">
+          <pre className="overflow-x-auto rounded-lg border border-slate-700 bg-slate-950 p-4 leading-relaxed text-slate-100">
             {JSON.stringify(request, null, 2)}
           </pre>
         </div>
@@ -154,7 +155,7 @@ export function ApiSandboxWidget() {
               </span>
             )}
           </h3>
-          <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg border border-slate-800 bg-slate-950 p-4 leading-relaxed text-slate-300">
+          <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg border border-slate-700 bg-slate-950 p-4 leading-relaxed text-slate-200">
             {result ? result.body : RESPONSE_SHAPE}
           </pre>
         </div>

@@ -19,10 +19,14 @@ vi.mock("@google/genai", async (importOriginal) => {
 const {
   POST,
   candidateModels,
+  resetChatState,
   GEMINI_API_VERSION,
   MODEL_TIMEOUT_MS,
+  OUTAGE_COOLDOWN_MS,
   TOTAL_BUDGET_MS,
 } = await import("./route");
+const { PREPARED_ANSWERS, UNAVAILABLE_REPLY } =
+  await import("@/data/prepared-answers");
 
 function chatRequest(body: unknown) {
   return new Request("http://localhost/api/chat", {
@@ -59,6 +63,7 @@ describe("candidateModels", () => {
 
 describe("POST /api/chat", () => {
   beforeEach(() => {
+    resetChatState();
     vi.stubEnv("GEMINI_API_KEY", "test-key");
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(console, "error").mockImplementation(() => {});
@@ -82,6 +87,7 @@ describe("POST /api/chat", () => {
     expect(await response.json()).toEqual({
       text: "Indeed.",
       activeWidget: "timeline",
+      origin: "model",
     });
   });
 
@@ -153,11 +159,13 @@ describe("POST /api/chat", () => {
       await vi.advanceTimersByTimeAsync(TOTAL_BUDGET_MS + 1_000);
       const response = await pending;
 
-      expect(response.status).toBe(502);
+      expect(response.status).toBe(503);
       const timeouts = generateContent.mock.calls.map(
         ([args]) => args.config.httpOptions.timeout,
       );
-      expect(timeouts[0]).toBe(MODEL_TIMEOUT_MS);
+      // Gemini rejects a deadline under 10 seconds, so no model gets less.
+      expect(timeouts.every((t: number) => t === MODEL_TIMEOUT_MS)).toBe(true);
+      expect(MODEL_TIMEOUT_MS).toBeGreaterThanOrEqual(10_000);
       expect(
         timeouts.reduce((a: number, b: number) => a + b, 0),
       ).toBeLessThanOrEqual(TOTAL_BUDGET_MS);
@@ -167,23 +175,128 @@ describe("POST /api/chat", () => {
     }
   });
 
-  it("returns 502 when every model fails", async () => {
+  it("says so plainly when every model fails and no prepared answer fits", async () => {
     generateContent.mockRejectedValue(new Error("down"));
-    expect((await POST(chatRequest(question))).status).toBe(502);
+    const response = await POST(chatRequest(question));
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({
+      text: UNAVAILABLE_REPLY,
+      activeWidget: null,
+      origin: "unavailable",
+    });
+  });
+
+  it("answers a suggested question from its prepared answer when every model fails", async () => {
+    generateContent.mockRejectedValue(new Error("down"));
+    const response = await POST(
+      chatRequest({
+        messages: [{ role: "user", content: "whats aarons tech stack" }],
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      ...PREPARED_ANSWERS["What's Aaron's tech stack?"],
+      origin: "prepared",
+    });
+  });
+
+  it("uses a prepared answer for a suggested question asked later in a chat", async () => {
+    generateContent.mockRejectedValue(new Error("down"));
+    const body = await (
+      await POST(
+        chatRequest({
+          messages: [
+            { role: "user", content: "Hello" },
+            { role: "assistant", content: "Good day." },
+            { role: "user", content: "How is this site built?" },
+          ],
+        }),
+      )
+    ).json();
+    expect(body.origin).toBe("prepared");
+    expect(body.activeWidget).toBe("architecture");
+  });
+
+  it("skips Gemini for a short while after every model failed, then tries again", async () => {
+    vi.useFakeTimers();
+    try {
+      generateContent.mockRejectedValue(new Error("down"));
+      await POST(chatRequest(question));
+      const callsAfterOutage = generateContent.mock.calls.length;
+
+      const during = await POST(chatRequest(question));
+      expect(during.status).toBe(503);
+      expect(generateContent).toHaveBeenCalledTimes(callsAfterOutage);
+
+      vi.advanceTimersByTime(OUTAGE_COOLDOWN_MS);
+      generateContent.mockResolvedValue({
+        text: JSON.stringify({ text: "Back again." }),
+      });
+      const after = await (await POST(chatRequest(question))).json();
+      expect(after).toMatchObject({ text: "Back again.", origin: "model" });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("reuses an answer to the same opening question without calling Gemini", async () => {
+    generateContent.mockResolvedValue({
+      text: JSON.stringify({ text: "Saved.", activeWidget: "timeline" }),
+    });
+
+    await POST(chatRequest(question));
+    const again = await POST(
+      chatRequest({
+        messages: [{ role: "user", content: "  what's your EXPERIENCE " }],
+      }),
+    );
+
+    expect(await again.json()).toEqual({
+      text: "Saved.",
+      activeWidget: "timeline",
+      origin: "saved",
+    });
+    expect(generateContent).toHaveBeenCalledTimes(1);
+  });
+
+  it("doesn't reuse answers to follow-up questions, which depend on the chat", async () => {
+    generateContent.mockResolvedValue({ text: JSON.stringify({ text: "Hi" }) });
+    const followUp = {
+      messages: [
+        { role: "user", content: "Hello" },
+        { role: "assistant", content: "Good day." },
+        { role: "user", content: "Tell me more" },
+      ],
+    };
+
+    await POST(chatRequest(followUp));
+    await POST(chatRequest(followUp));
+
+    expect(generateContent).toHaveBeenCalledTimes(2);
   });
 
   it("rejects an invalid conversation without calling the model", async () => {
     const response = await POST(chatRequest({ messages: [] }));
     expect(response.status).toBe(400);
+    expect((await response.json()).origin).toBe("error");
     expect(generateContent).not.toHaveBeenCalled();
   });
 
-  it("returns 500 without leaking details when the API key is missing", async () => {
+  it("still answers suggested questions when the API key is missing, without leaking details", async () => {
     vi.stubEnv("GEMINI_API_KEY", "");
-    const response = await POST(chatRequest(question));
-    expect(response.status).toBe(500);
-    expect(JSON.stringify(await response.json())).not.toContain(
+
+    const unknown = await POST(chatRequest(question));
+    expect(unknown.status).toBe(503);
+    expect(JSON.stringify(await unknown.json())).not.toContain(
       "GEMINI_API_KEY",
     );
+
+    const suggested = await POST(
+      chatRequest({
+        messages: [{ role: "user", content: "How does Aaron work with AI?" }],
+      }),
+    );
+    expect((await suggested.json()).origin).toBe("prepared");
+    expect(generateContent).not.toHaveBeenCalled();
   });
 });

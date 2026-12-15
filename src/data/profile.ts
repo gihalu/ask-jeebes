@@ -144,4 +144,6 @@ export const SUGGESTED_QUESTIONS = [
   "What has Aaron done as a tech lead?",
   "How does Aaron work with AI?",
   "How is this site built?",
-];
+] as const;
+
+export type SuggestedQuestion = (typeof SUGGESTED_QUESTIONS)[number];

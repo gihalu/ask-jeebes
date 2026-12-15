@@ -29,21 +29,21 @@ export function WidgetCard({
     <section
       aria-labelledby={headingId}
       data-source={source}
-      className="w-full rounded-2xl border border-slate-800 bg-slate-900/70 p-5 shadow-xl sm:p-8"
+      className="w-full rounded-2xl border border-t-4 border-slate-700 border-t-amber-400 bg-slate-900 p-5 shadow-xl shadow-black/40 sm:p-8"
     >
-      <header className="mb-6 border-b border-slate-800 pb-5">
+      <header className="mb-6 border-b border-slate-700 pb-5">
         <div className="flex items-center gap-2.5">
           <Icon aria-hidden className="h-6 w-6 shrink-0 text-amber-400" />
           <h2
             id={headingId}
-            className="font-serif text-2xl font-semibold tracking-wide text-slate-100"
+            className="font-serif text-2xl font-semibold tracking-wide text-white"
           >
             {title}
           </h2>
           <SourceButton id={source} className="ml-auto" />
         </div>
         {description && (
-          <p className="mt-2 text-base text-slate-400">{description}</p>
+          <p className="mt-2 text-base text-slate-300">{description}</p>
         )}
       </header>
       {children}

@@ -50,7 +50,9 @@ beforeEach(() => {
   fetchMock.mockImplementation(async (url: string) =>
     String(url).startsWith("/source/")
       ? new Response(`// source of ${url}\nexport const x = 1;\n`)
-      : new Response(JSON.stringify({ text: "Hi", activeWidget: null })),
+      : new Response(
+          JSON.stringify({ text: "Hi", activeWidget: null, origin: "model" }),
+        ),
   );
   vi.stubGlobal("fetch", fetchMock);
 });

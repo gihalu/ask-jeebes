@@ -14,25 +14,25 @@ const STEPS = [
     title: "You ask a question",
     desc: "A React client component keeps the conversation and sends it to the server.",
     file: "src/app/page.tsx",
-    accent: "border-sky-500/50 text-sky-300",
+    accent: "bg-sky-400 text-slate-950",
   },
   {
     title: "The route checks it",
     desc: "POST /api/chat rejects malformed or oversized questions and keeps only the last 20 turns.",
     file: "src/lib/chat.ts",
-    accent: "border-amber-400/50 text-amber-300",
+    accent: "bg-amber-400 text-slate-950",
   },
   {
     title: "Gemini answers in JSON",
     desc: "The model answers from the public resume and returns a typed reply with an optional widget id.",
     file: "src/app/api/chat/route.ts",
-    accent: "border-purple-400/50 text-purple-300",
+    accent: "bg-violet-400 text-slate-950",
   },
   {
     title: "The panel shows real data",
     desc: "The widget id picks a component that renders static, typed data, so the model can't invent a job.",
     file: "src/data/profile.ts",
-    accent: "border-emerald-400/50 text-emerald-300",
+    accent: "bg-emerald-400 text-slate-950",
   },
 ];
 
@@ -40,6 +40,7 @@ const DECISIONS = [
   "The model chooses which panel to show; it never writes the panel's data.",
   "Questions are checked and capped in length before they reach the model.",
   "Several Gemini models are tried in order, so one retired model doesn't take the site down.",
+  "If Gemini can't answer at all, the suggested questions still get prepared answers, and a repeated opening question reuses a recent answer.",
   "CI runs lint, type checks and Vitest tests on every push.",
 ];
 
@@ -64,19 +65,19 @@ export function ArchitectureWidget() {
             <div className="flex flex-col items-center">
               <span
                 aria-hidden
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 bg-slate-950 font-mono text-sm font-semibold ${step.accent}`}
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-mono text-sm font-bold ${step.accent}`}
               >
                 {idx + 1}
               </span>
               {idx < STEPS.length - 1 && (
-                <span aria-hidden className="mt-1 w-0.5 flex-1 bg-slate-700" />
+                <span aria-hidden className="mt-1 w-0.5 flex-1 bg-slate-500" />
               )}
             </div>
-            <div className="flex-1 rounded-xl border border-slate-800 bg-slate-950/70 p-4 sm:p-5">
+            <div className="flex-1 rounded-xl border border-slate-700 bg-slate-800 p-4 sm:p-5">
               <h3 className="text-lg font-semibold text-slate-100">
                 {step.title}
               </h3>
-              <p className="mt-1 text-base leading-relaxed text-slate-300">
+              <p className="mt-1 text-base leading-relaxed text-slate-200">
                 {step.desc}
               </p>
               <a
@@ -99,7 +100,7 @@ export function ArchitectureWidget() {
       </h3>
       <ul className="mt-3 space-y-2.5">
         {DECISIONS.map((decision) => (
-          <li key={decision} className="flex gap-2.5 text-base text-slate-300">
+          <li key={decision} className="flex gap-2.5 text-base text-slate-200">
             <Check
               aria-hidden
               className="mt-1 h-4 w-4 shrink-0 text-emerald-400"
