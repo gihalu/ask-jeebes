@@ -204,6 +204,7 @@ export const SUGGESTED_QUESTIONS = [
   "Walk me through Aaron's career",
   "What's Aaron's tech stack?",
   "What has Aaron done as a tech lead?",
+  "What's Aaron like to work with?",
   "How does Aaron work with AI?",
   "How is this site built?",
 ] as const;
