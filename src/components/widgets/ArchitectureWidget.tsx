@@ -40,7 +40,8 @@ const DECISIONS = [
   "The model chooses which panel to show; it never writes the panel's data.",
   "Questions are checked and capped in length before they reach the model.",
   "Several Gemini models are tried in order, so one retired model doesn't take the site down.",
-  "If Gemini can't answer at all, the suggested questions still get prepared answers, and a repeated opening question reuses a recent answer.",
+  "If every Gemini model fails, a model from a second provider answers instead.",
+  "If no model can answer at all, the suggested questions still get prepared answers, and a repeated opening question reuses a recent answer.",
   "CI runs lint, type checks and Vitest tests on every push.",
 ];
 
