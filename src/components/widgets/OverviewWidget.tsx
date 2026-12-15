@@ -1,10 +1,18 @@
 "use client";
 
 import { motion } from "motion/react";
-import { MessageCircleQuestion, UserRound } from "lucide-react";
+import {
+  BriefcaseBusiness,
+  Mail,
+  MessageCircleQuestion,
+  UserRound,
+} from "lucide-react";
 
-import { PROFILE, SUGGESTED_QUESTIONS } from "@/data/profile";
+import { CONTACT, PROFILE, SUGGESTED_QUESTIONS } from "@/data/profile";
 import { WidgetCard } from "./WidgetCard";
+
+const CONTACT_LINK =
+  "flex items-center gap-2 rounded-lg border border-slate-500 bg-slate-800 px-4 py-2 text-sm text-slate-100 transition-colors hover:border-amber-400 hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400";
 
 interface OverviewWidgetProps {
   /** Sends a starter question to the chat. */
@@ -67,6 +75,33 @@ export function OverviewWidget({ onAsk }: OverviewWidgetProps) {
           Or open Experience, Highlights, Skills, How it&apos;s built and API
           from the tabs above.
         </p>
+      </div>
+
+      <div className="mt-8 border-t border-slate-700 pt-6">
+        <h3 className="text-base font-medium text-slate-100">Get in touch</h3>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          <li>
+            <a href={`mailto:${CONTACT.email}`} className={CONTACT_LINK}>
+              <Mail aria-hidden className="h-4 w-4 text-amber-400" />
+              {CONTACT.email}
+            </a>
+          </li>
+          <li>
+            <a
+              href={CONTACT.linkedIn}
+              target="_blank"
+              rel="noreferrer"
+              className={CONTACT_LINK}
+            >
+              <BriefcaseBusiness
+                aria-hidden
+                className="h-4 w-4 text-amber-400"
+              />
+              LinkedIn
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          </li>
+        </ul>
       </div>
     </WidgetCard>
   );
