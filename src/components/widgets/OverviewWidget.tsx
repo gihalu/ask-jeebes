@@ -21,7 +21,7 @@ export function OverviewWidget({ onAsk }: OverviewWidgetProps) {
       title={PROFILE.name}
       description={PROFILE.headline}
     >
-      <p className="text-lg leading-relaxed text-slate-200">
+      <p className="text-lg leading-relaxed text-slate-100">
         {PROFILE.summary}
       </p>
 
@@ -32,10 +32,10 @@ export function OverviewWidget({ onAsk }: OverviewWidgetProps) {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: idx * 0.08, duration: 0.3 }}
-            className="flex flex-col-reverse rounded-xl border border-slate-800 bg-slate-950/70 p-4 text-center"
+            className="flex flex-col-reverse rounded-xl border border-slate-600 bg-slate-800 p-4 text-center"
           >
-            <dt className="mt-1 text-sm text-slate-400">{item.label}</dt>
-            <dd className="font-serif text-3xl font-semibold text-amber-300">
+            <dt className="mt-1 text-sm text-slate-300">{item.label}</dt>
+            <dd className="font-serif text-4xl font-semibold text-amber-300">
               {item.value}
             </dd>
           </motion.div>
@@ -43,7 +43,7 @@ export function OverviewWidget({ onAsk }: OverviewWidgetProps) {
       </dl>
 
       <div className="mt-8">
-        <h3 className="flex items-center gap-2 text-base font-medium text-slate-200">
+        <h3 className="flex items-center gap-2 text-base font-medium text-slate-100">
           <MessageCircleQuestion
             aria-hidden
             className="h-5 w-5 text-amber-400"
@@ -56,14 +56,14 @@ export function OverviewWidget({ onAsk }: OverviewWidgetProps) {
               <button
                 type="button"
                 onClick={() => onAsk(question)}
-                className="rounded-full border border-slate-500 bg-slate-950 px-4 py-2 text-sm text-slate-200 transition-colors hover:border-amber-400/50 hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                className="rounded-full border border-amber-400/70 bg-slate-900 px-4 py-2 text-sm text-amber-100 transition-colors hover:border-amber-400 hover:bg-amber-400 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
               >
                 {question}
               </button>
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-sm text-slate-400">
+        <p className="mt-4 text-sm text-slate-300">
           Or open Experience, Skills, How it&apos;s built and API from the tabs
           above.
         </p>

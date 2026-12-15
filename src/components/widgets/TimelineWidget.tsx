@@ -15,7 +15,7 @@ export function TimelineWidget() {
       title="Experience"
       description="From operations tooling in 2005 to frontend architecture today."
     >
-      <ol className="relative space-y-6 pl-7 before:absolute before:bottom-3 before:left-[9px] before:top-3 before:w-0.5 before:bg-gradient-to-b before:from-amber-400/80 before:via-amber-400/30 before:to-transparent">
+      <ol className="relative space-y-6 pl-7 before:absolute before:bottom-3 before:left-[9px] before:top-3 before:w-0.5 before:bg-gradient-to-b before:from-amber-400 before:via-amber-400/60 before:to-amber-400/10">
         {CAREER_TIMELINE.map((entry, idx) => (
           <motion.li
             key={`${entry.company}-${entry.period}`}
@@ -29,25 +29,25 @@ export function TimelineWidget() {
               className={`absolute -left-7 top-2 h-[18px] w-[18px] rounded-full ring-4 ring-slate-900 ${
                 idx === 0
                   ? "bg-amber-400"
-                  : "border-2 border-amber-400/70 bg-slate-900"
+                  : "border-2 border-amber-400 bg-slate-900"
               }`}
             />
-            <article className="rounded-xl border border-slate-800 bg-slate-950/70 p-5 transition-colors hover:border-amber-400/40">
+            <article className="rounded-xl border border-slate-700 bg-slate-800 p-5 transition-colors hover:border-amber-400">
               <p className="font-mono text-sm text-amber-300">{entry.period}</p>
-              <h3 className="mt-1 text-lg font-semibold text-slate-100">
+              <h3 className="mt-1 text-lg font-semibold text-white">
                 {entry.role}
               </h3>
-              <p className="font-serif text-base text-amber-100/80">
+              <p className="font-serif text-base text-amber-200">
                 {entry.company}
               </p>
-              <p className="mt-3 text-base leading-relaxed text-slate-300">
+              <p className="mt-3 text-base leading-relaxed text-slate-200">
                 {entry.summary}
               </p>
               <ul aria-label="Main tools" className="mt-4 flex flex-wrap gap-2">
                 {entry.stack.map((tool) => (
                   <li
                     key={tool}
-                    className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 text-sm text-slate-300"
+                    className="rounded-md border border-slate-500 bg-slate-900 px-2.5 py-1 text-sm text-slate-200"
                   >
                     {tool}
                   </li>

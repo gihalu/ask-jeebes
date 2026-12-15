@@ -3,8 +3,15 @@ import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
 
+import { findPreparedAnswer, UNAVAILABLE_REPLY } from "@/data/prepared-answers";
+import { AnswerCache, cacheKeyFor } from "@/lib/answer-cache";
 import { toGeminiContents, validateChatRequest } from "@/lib/chat";
-import { isWidgetId, WIDGET_IDS, type ChatResponse } from "@/lib/chat-types";
+import {
+  isWidgetId,
+  WIDGET_IDS,
+  type ChatMessage,
+  type ChatResponse,
+} from "@/lib/chat-types";
 
 const RESUME_PATH = path.join(process.cwd(), "src", "data", "public-resume.md");
 
@@ -20,6 +27,25 @@ export const MODEL_TIMEOUT_MS = 10_000;
 
 /** How long a visitor waits in total before Jeebes gives up. */
 export const TOTAL_BUDGET_MS = 25_000;
+
+/**
+ * After every model fails, skip Gemini for this long and answer from the
+ * prepared answers at once, so visitors during an outage don't each wait out
+ * the full budget for the same result.
+ */
+export const OUTAGE_COOLDOWN_MS = 60_000;
+
+/** Recent Gemini answers to opening questions, reused across visitors. */
+const savedAnswers = new AnswerCache();
+
+/** When Gemini may be tried again after a full failure. */
+let geminiPausedUntil = 0;
+
+/** Clears the saved answers and the outage pause. For tests. */
+export function resetChatState() {
+  savedAnswers.clear();
+  geminiPausedUntil = 0;
+}
 
 /**
  * Models to try, in order. GEMINI_MODEL in the environment goes first. The
@@ -107,27 +133,41 @@ function describeError(error: unknown): string {
 
 function reply(
   text: string,
-  status = 200,
-  activeWidget: ChatResponse["activeWidget"] = null,
+  status: number,
+  activeWidget: ChatResponse["activeWidget"],
+  origin: ChatResponse["origin"],
 ) {
-  return NextResponse.json<ChatResponse>({ text, activeWidget }, { status });
+  return NextResponse.json<ChatResponse>(
+    { text, activeWidget, origin },
+    { status },
+  );
+}
+
+/**
+ * The answer when Gemini can't give one: the prepared answer if the latest
+ * question is a suggested one, otherwise a polite note that points to what
+ * still works.
+ */
+function fallbackReply(messages: ChatMessage[]) {
+  const question = messages.at(-1)?.content ?? "";
+  const prepared = findPreparedAnswer(question);
+  if (prepared) {
+    return reply(prepared.text, 200, prepared.activeWidget, "prepared");
+  }
+  return reply(UNAVAILABLE_REPLY, 503, null, "unavailable");
 }
 
 export async function POST(req: Request) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    console.error("GEMINI_API_KEY is not set.");
-    return reply(
-      "My deepest apologies, but I am not fully configured at present. Do try again later.",
-      500,
-    );
-  }
-
   let body: unknown;
   try {
     body = await req.json();
   } catch {
-    return reply("Pardon me, but I could not read that request.", 400);
+    return reply(
+      "Pardon me, but I could not read that request.",
+      400,
+      null,
+      "error",
+    );
   }
 
   const validation = validateChatRequest(body);
@@ -135,8 +175,23 @@ export async function POST(req: Request) {
     return reply(
       `Pardon me, but there is a problem with that request: ${validation.error}`,
       400,
+      null,
+      "error",
     );
   }
+  const { messages } = validation;
+
+  const cacheKey = cacheKeyFor(messages);
+  const saved = cacheKey ? savedAnswers.get(cacheKey) : undefined;
+  if (saved) return reply(saved.text, 200, saved.activeWidget, "saved");
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    console.error("GEMINI_API_KEY is not set.");
+    return fallbackReply(messages);
+  }
+
+  if (Date.now() < geminiPausedUntil) return fallbackReply(messages);
 
   const ai = new GoogleGenAI({
     apiKey,
@@ -146,7 +201,7 @@ export async function POST(req: Request) {
     httpOptions: { timeout: MODEL_TIMEOUT_MS },
   });
   const systemInstruction = await getSystemPrompt();
-  const contents = toGeminiContents(validation.messages);
+  const contents = toGeminiContents(messages);
 
   const failures: string[] = [];
   const deadline = Date.now() + TOTAL_BUDGET_MS;
@@ -171,12 +226,13 @@ export async function POST(req: Request) {
 
       const parsed: unknown = JSON.parse(response.text ?? "{}");
       const { text, activeWidget } = (parsed ?? {}) as Record<string, unknown>;
-
-      return reply(
-        typeof text === "string" && text.trim() ? text : "At your service.",
-        200,
-        isWidgetId(activeWidget) ? activeWidget : null,
-      );
+      const answer = {
+        text:
+          typeof text === "string" && text.trim() ? text : "At your service.",
+        activeWidget: isWidgetId(activeWidget) ? activeWidget : null,
+      };
+      if (cacheKey) savedAnswers.set(cacheKey, answer);
+      return reply(answer.text, 200, answer.activeWidget, "model");
     } catch (error) {
       console.warn(`Model "${modelName}" failed:`, error);
       failures.push(`${modelName}: ${describeError(error)}`);
@@ -185,9 +241,6 @@ export async function POST(req: Request) {
 
   // One line that names every model tried, so the cause is easy to spot in logs.
   console.error(`All Gemini models failed. ${failures.join(" | ")}`);
-
-  return reply(
-    "Pray forgive the unexpected intrusion of a minor technical malfunction. Do try me again in a moment.",
-    502,
-  );
+  geminiPausedUntil = Date.now() + OUTAGE_COOLDOWN_MS;
+  return fallbackReply(messages);
 }

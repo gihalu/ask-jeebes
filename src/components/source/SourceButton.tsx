@@ -20,7 +20,7 @@ export function SourceButton({
     <button
       type="button"
       onClick={() => openSource(id)}
-      className={`flex shrink-0 items-center gap-1.5 rounded-md border border-sky-400/50 bg-sky-950/60 px-2.5 py-1.5 font-mono text-sm text-sky-200 transition-colors hover:bg-sky-900/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${className}`}
+      className={`flex shrink-0 items-center gap-1.5 rounded-md border border-sky-400 bg-sky-900 px-2.5 py-1.5 font-mono text-sm text-sky-100 transition-colors hover:bg-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${className}`}
     >
       <Braces aria-hidden className="h-4 w-4" />
       View code
