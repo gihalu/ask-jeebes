@@ -2,32 +2,48 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { Bot, Send, Sparkles, User } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Bot,
+  Code2,
+  LayoutGrid,
+  RotateCcw,
+  Send,
+  Sparkles,
+  User,
+} from "lucide-react";
 
 import { TieredLoadingIndicator } from "@/components/TieredLoadingIndicator";
 import { ApiSandboxWidget } from "@/components/widgets/ApiSandboxWidget";
 import { ArchitectureWidget } from "@/components/widgets/ArchitectureWidget";
-import { IdleState } from "@/components/widgets/IdleState";
+import { OverviewWidget } from "@/components/widgets/OverviewWidget";
 import { SkillsMatrixWidget } from "@/components/widgets/SkillsMatrixWidget";
 import { TimelineWidget } from "@/components/widgets/TimelineWidget";
+import { REPO_URL, SUGGESTED_QUESTIONS } from "@/data/profile";
 import { MAX_MESSAGE_LENGTH } from "@/lib/chat";
 import type { ChatMessage, ChatResponse, WidgetId } from "@/lib/chat-types";
+import { WIDGET_LABELS } from "@/lib/widgets";
 
 interface Message extends ChatMessage {
   id: string;
+  /** The widget this reply opened, so the visitor can go back to it. */
+  widget?: WidgetId | null;
 }
+
+type MobileView = "chat" | "details";
 
 const WELCOME_MESSAGE: Message = {
   id: "welcome",
   role: "assistant",
   content:
-    "Good day! I am Jeebes, your personal digital butler. How may I be of assistance in presenting our candidate's credentials, experience, or system architecture today?",
+    "Good day! I am Jeebes, Mr. Wagner's digital butler. Ask me anything about his experience, his skills, or how this very site was built.",
 };
 
 const CONNECTION_ERROR =
-  "Pray forgive me, but I encountered an unforeseen disturbance while connecting to my intelligence engine.";
+  "Pray forgive me, but I encountered an unforeseen disturbance while connecting to my intelligence engine. The panels beside me still work while I recover.";
 
-function renderWidget(widget: WidgetId | null) {
+function renderWidget(widget: WidgetId | null, onAsk: (q: string) => void) {
   switch (widget) {
     case "timeline":
       return <TimelineWidget />;
@@ -38,31 +54,49 @@ function renderWidget(widget: WidgetId | null) {
     case "architecture":
       return <ArchitectureWidget />;
     default:
-      return <IdleState />;
+      return <OverviewWidget onAsk={onAsk} />;
   }
 }
+
+const TAB_ORDER: WidgetId[] = [
+  "timeline",
+  "skills-matrix",
+  "architecture",
+  "api-sandbox",
+];
+
+const TABS: { id: WidgetId | null; label: string }[] = [
+  { id: null, label: "Overview" },
+  ...TAB_ORDER.map((id) => ({ id, label: WIDGET_LABELS[id] })),
+];
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [activeWidget, setActiveWidget] = useState<WidgetId | null>(null);
+  const [mobileView, setMobileView] = useState<MobileView>("chat");
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isLoading]);
 
-  const addAssistantMessage = (content: string) =>
+  const addAssistantMessage = (content: string, widget: WidgetId | null) =>
     setMessages((prev) => [
       ...prev,
-      { id: crypto.randomUUID(), role: "assistant", content },
+      { id: crypto.randomUUID(), role: "assistant", content, widget },
     ]);
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const text = input.trim();
+  const showWidget = (widget: WidgetId | null) => {
+    setActiveWidget(widget);
+    setMobileView("details");
+  };
+
+  const sendMessage = async (raw: string) => {
+    const text = raw.trim();
     if (!text || isLoading) return;
 
     const userMessage: Message = {
@@ -89,40 +123,94 @@ export default function Home() {
       });
 
       const data = (await response.json()) as ChatResponse;
-      addAssistantMessage(data.text || "At your service.");
-      if (response.ok) setActiveWidget(data.activeWidget);
+      const widget = response.ok ? data.activeWidget : null;
+      addAssistantMessage(data.text || "At your service.", widget);
+      // On wide screens the panel sits beside the chat, so switch it at once.
+      // On phones the reply offers a button instead of yanking the view away.
+      if (widget) setActiveWidget(widget);
     } catch (err) {
       console.error(err);
-      addAssistantMessage(CONNECTION_ERROR);
+      addAssistantMessage(CONNECTION_ERROR, null);
     } finally {
       setIsLoading(false);
     }
   };
 
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    void sendMessage(input);
+  };
+
+  const askFromPanel = (question: string) => {
+    setMobileView("chat");
+    void sendMessage(question);
+  };
+
+  const startOver = () => {
+    setMessages([WELCOME_MESSAGE]);
+    setActiveWidget(null);
+    setInput("");
+    inputRef.current?.focus();
+  };
+
+  const showSuggestions = messages.length === 1 && !isLoading;
+
   return (
     <MotionConfig reducedMotion="user">
-      <main className="flex flex-col lg:flex-row h-screen w-full bg-slate-950 text-slate-100 overflow-hidden font-sans">
-        {/* Chat panel: 40% on desktop, top half on mobile */}
+      <main className="flex h-dvh w-full flex-col overflow-hidden bg-slate-950 font-sans text-slate-100 lg:flex-row">
+        {/* Chat panel: left column on desktop, its own screen on phones */}
         <section
           aria-label="Chat with Jeebes"
-          className="w-full lg:w-[40%] flex flex-col h-[50vh] lg:h-full border-b lg:border-b-0 lg:border-r border-slate-800 bg-slate-900/50 relative"
+          className={`${mobileView === "chat" ? "flex" : "hidden"} relative h-full w-full flex-col bg-slate-900/50 lg:flex lg:w-[42%] lg:max-w-[640px] lg:border-r lg:border-slate-800`}
         >
-          <header className="p-4 border-b border-slate-800 bg-slate-950/90 flex items-center justify-between shadow-sm">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-400">
-                <Bot aria-hidden className="w-5 h-5" />
+          <header className="flex items-center justify-between gap-3 border-b border-slate-800 bg-slate-950/90 px-4 py-3.5 shadow-sm sm:px-5">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="rounded-full border border-amber-400/30 bg-amber-500/15 p-2 text-amber-400">
+                <Bot aria-hidden className="h-5 w-5" />
               </div>
-              <div>
-                <h1 className="font-serif font-semibold text-slate-100 text-base tracking-wide flex items-center gap-2">
+              <div className="min-w-0">
+                <h1 className="flex items-center gap-2 font-serif text-lg font-semibold tracking-wide text-slate-100">
                   Ask Jeebes
-                  <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                  <span className="hidden rounded border border-amber-400/30 bg-amber-500/20 px-2 py-0.5 font-mono text-xs font-normal uppercase tracking-normal text-amber-300 sm:inline">
                     Digital Butler
                   </span>
                 </h1>
-                <p className="text-xs text-slate-400">
-                  Portfolio & Credentials Concierge
+                <p className="truncate text-sm text-slate-400">
+                  Aaron Wagner&apos;s portfolio concierge
                 </p>
               </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1">
+              {messages.length > 1 && (
+                <button
+                  type="button"
+                  onClick={startOver}
+                  className="flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm text-slate-300 transition-colors hover:bg-slate-800 hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                >
+                  <RotateCcw aria-hidden className="h-4 w-4" />
+                  <span className="hidden sm:inline">New chat</span>
+                  <span className="sr-only sm:hidden">New chat</span>
+                </button>
+              )}
+              <a
+                href={REPO_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm text-slate-300 transition-colors hover:bg-slate-800 hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              >
+                <Code2 aria-hidden className="h-4 w-4" />
+                <span className="hidden sm:inline">Source</span>
+                <span className="sr-only sm:hidden">View source on GitHub</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => setMobileView("details")}
+                className="flex items-center gap-1.5 rounded-md border border-amber-400/30 px-2.5 py-2 text-sm text-amber-300 transition-colors hover:bg-amber-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 lg:hidden"
+              >
+                <LayoutGrid aria-hidden className="h-4 w-4" />
+                Browse
+              </button>
             </div>
           </header>
 
@@ -130,99 +218,161 @@ export default function Home() {
             role="log"
             aria-live="polite"
             aria-busy={isLoading}
-            className="flex-1 overflow-y-auto p-4 space-y-4"
+            className="flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-5"
           >
             {messages.map((msg) => {
               const isUser = msg.role === "user";
               return (
                 <div
                   key={msg.id}
-                  className={`flex gap-3 max-w-[90%] ${isUser ? "ml-auto flex-row-reverse" : "mr-auto"}`}
+                  className={`flex max-w-[92%] gap-3 ${isUser ? "ml-auto flex-row-reverse" : "mr-auto"}`}
                 >
                   <div
                     aria-hidden
-                    className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 border ${
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${
                       isUser
-                        ? "bg-sky-950/80 border-sky-500/40 text-sky-300"
-                        : "bg-amber-500/15 border-amber-400/30 text-amber-400"
+                        ? "border-sky-500/40 bg-sky-950/80 text-sky-300"
+                        : "border-amber-400/30 bg-amber-500/15 text-amber-400"
                     }`}
                   >
                     {isUser ? (
-                      <User className="w-4 h-4" />
+                      <User className="h-4 w-4" />
                     ) : (
-                      <Sparkles className="w-4 h-4" />
+                      <Sparkles className="h-4 w-4" />
                     )}
                   </div>
 
-                  <div
-                    className={`p-3.5 rounded-xl text-sm leading-relaxed border shadow-md whitespace-pre-wrap ${
-                      isUser
-                        ? "bg-sky-950/60 border-sky-500/40 text-sky-100 rounded-tr-none"
-                        : "bg-slate-900 border-slate-700/80 text-slate-100 rounded-tl-none font-serif"
-                    }`}
-                  >
-                    <span className="sr-only">
-                      {isUser ? "You said: " : "Jeebes said: "}
-                    </span>
-                    {msg.content}
+                  <div className="min-w-0">
+                    <div
+                      className={`whitespace-pre-wrap rounded-xl border px-4 py-3 text-[15px] leading-relaxed shadow-md ${
+                        isUser
+                          ? "rounded-tr-none border-sky-500/40 bg-sky-950/60 text-sky-50"
+                          : "rounded-tl-none border-slate-700/80 bg-slate-900 font-serif text-slate-100"
+                      }`}
+                    >
+                      <span className="sr-only">
+                        {isUser ? "You said: " : "Jeebes said: "}
+                      </span>
+                      {msg.content}
+                    </div>
+                    {msg.widget && (
+                      <button
+                        type="button"
+                        onClick={() => showWidget(msg.widget ?? null)}
+                        className="mt-2 flex items-center gap-1.5 rounded-md border border-amber-400/30 bg-amber-500/10 px-3 py-1.5 text-sm text-amber-200 transition-colors hover:bg-amber-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                      >
+                        Open {WIDGET_LABELS[msg.widget]}
+                        <ArrowRight aria-hidden className="h-4 w-4" />
+                      </button>
+                    )}
                   </div>
                 </div>
               );
             })}
 
-            {isLoading && (
-              <div className="py-1">
-                <TieredLoadingIndicator />
+            {showSuggestions && (
+              <div className="pl-11">
+                <p className="mb-2 text-sm text-slate-400">Try asking</p>
+                <ul className="flex flex-wrap gap-2">
+                  {SUGGESTED_QUESTIONS.map((question) => (
+                    <li key={question}>
+                      <button
+                        type="button"
+                        onClick={() => void sendMessage(question)}
+                        className="rounded-full border border-slate-700 bg-slate-900 px-3.5 py-1.5 text-sm text-slate-200 transition-colors hover:border-amber-400/50 hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                      >
+                        {question}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
+
+            {isLoading && <TieredLoadingIndicator />}
             <div ref={messagesEndRef} />
           </div>
 
           <form
             onSubmit={handleSubmit}
-            className="p-4 border-t border-slate-800 bg-slate-950/90 flex items-center gap-2"
+            className="flex items-center gap-2 border-t border-slate-800 bg-slate-950/90 p-4"
           >
             <label htmlFor="chat-input" className="sr-only">
               Ask Jeebes a question
             </label>
             <input
               id="chat-input"
+              ref={inputRef}
               type="text"
               value={input}
               maxLength={MAX_MESSAGE_LENGTH}
               autoComplete="off"
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Inquire of Jeebes..."
-              className="flex-1 bg-slate-900 border border-slate-700 focus:border-amber-400 text-slate-100 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-amber-400 transition-all placeholder:text-slate-400"
+              placeholder="Ask about experience, skills or this site..."
+              className="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-base text-slate-100 transition-all placeholder:text-slate-500 focus:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400"
             />
             <button
               type="submit"
               aria-label="Send question"
               disabled={isLoading || !input.trim()}
-              className="p-2.5 bg-amber-500/20 hover:bg-amber-500/30 disabled:opacity-40 text-amber-300 border border-amber-400/40 rounded-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="rounded-lg border border-amber-400/40 bg-amber-500/20 p-3 text-amber-300 transition-all hover:bg-amber-500/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 disabled:opacity-40"
             >
-              <Send aria-hidden className="w-4 h-4" />
+              <Send aria-hidden className="h-5 w-5" />
             </button>
           </form>
         </section>
 
-        {/* Widget viewport: 60% on desktop, bottom half on mobile */}
+        {/* Details panel: right column on desktop, its own screen on phones */}
         <section
           aria-label="Details"
-          className="w-full lg:w-[60%] h-[50vh] lg:h-full bg-slate-950 flex items-center justify-center p-6 relative overflow-y-auto"
+          className={`${mobileView === "details" ? "flex" : "hidden"} h-full min-w-0 flex-1 flex-col bg-slate-950 lg:flex`}
         >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeWidget ?? "idle"}
-              initial={{ opacity: 0, x: 40 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -40 }}
-              transition={{ type: "spring", stiffness: 260, damping: 25 }}
-              className="w-full flex justify-center"
+          <nav
+            aria-label="Details panels"
+            className="flex items-center gap-2 overflow-x-auto border-b border-slate-800 bg-slate-950/90 px-4 py-3 sm:px-6"
+          >
+            <button
+              type="button"
+              onClick={() => setMobileView("chat")}
+              className="mr-1 flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-2 text-sm text-slate-300 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 lg:hidden"
             >
-              {renderWidget(activeWidget)}
-            </motion.div>
-          </AnimatePresence>
+              <ArrowLeft aria-hidden className="h-4 w-4" />
+              Chat
+            </button>
+            {TABS.map((tab) => {
+              const isActive = tab.id === activeWidget;
+              return (
+                <button
+                  key={tab.id ?? "overview"}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => setActiveWidget(tab.id)}
+                  className={`shrink-0 rounded-full border px-4 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                    isActive
+                      ? "border-amber-400/60 bg-amber-500/15 text-amber-200"
+                      : "border-transparent text-slate-400 hover:bg-slate-900 hover:text-slate-200"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-8 lg:py-10">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeWidget ?? "overview"}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -16 }}
+                transition={{ type: "spring", stiffness: 260, damping: 25 }}
+                className="mx-auto w-full max-w-3xl"
+              >
+                {renderWidget(activeWidget, askFromPanel)}
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </section>
       </main>
     </MotionConfig>

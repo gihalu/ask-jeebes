@@ -1,73 +1,112 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Workflow, ArrowRight } from "lucide-react";
+import { Check, ExternalLink, Workflow } from "lucide-react";
 
-/** How a question travels through this app, shown as four steps. */
+import { REPO_URL } from "@/data/profile";
+import { WidgetCard } from "./WidgetCard";
+
+const SOURCE = `${REPO_URL}/blob/main/`;
+
+/** How a question travels through this app, with a link to each file. */
 const STEPS = [
   {
-    title: "User Query",
-    desc: "React client component (src/app/page.tsx)",
-    color: "border-sky-500/40 bg-sky-950/40 text-sky-100",
+    title: "You ask a question",
+    desc: "A React client component keeps the conversation and sends it to the server.",
+    file: "src/app/page.tsx",
+    accent: "border-sky-500/50 text-sky-300",
   },
   {
-    title: "Route Handler",
-    desc: "POST /api/chat validates and trims the conversation",
-    color: "border-amber-400/40 bg-amber-950/40 text-amber-100",
+    title: "The route checks it",
+    desc: "POST /api/chat rejects malformed or oversized questions and keeps only the last 20 turns.",
+    file: "src/lib/chat.ts",
+    accent: "border-amber-400/50 text-amber-300",
   },
   {
-    title: "Gemini",
-    desc: "Structured JSON output grounded in public-resume.md",
-    color: "border-purple-500/40 bg-purple-950/40 text-purple-100",
+    title: "Gemini answers in JSON",
+    desc: "The model answers from the public resume and returns a typed reply with an optional widget id.",
+    file: "src/app/api/chat/route.ts",
+    accent: "border-purple-400/50 text-purple-300",
   },
   {
-    title: "Dynamic Viewport",
-    desc: "Typed widget id picks a component, animated with Motion",
-    color: "border-emerald-500/40 bg-emerald-950/40 text-emerald-100",
+    title: "The panel shows real data",
+    desc: "The widget id picks a component that renders static, typed data, so the model can't invent a job.",
+    file: "src/data/profile.ts",
+    accent: "border-emerald-400/50 text-emerald-300",
   },
+];
+
+const DECISIONS = [
+  "The model chooses which panel to show; it never writes the panel's data.",
+  "Questions are checked and capped in length before they reach the model.",
+  "Several Gemini models are tried in order, so one retired model doesn't take the site down.",
+  "CI runs lint, type checks and Vitest tests on every push.",
 ];
 
 export function ArchitectureWidget() {
   return (
-    <section
-      aria-labelledby="architecture-heading"
-      className="w-full max-w-2xl mx-auto p-6 bg-slate-900/80 rounded-xl border border-slate-800 shadow-xl backdrop-blur-md"
+    <WidgetCard
+      id="architecture"
+      icon={Workflow}
+      title="How it's built"
+      description="Next.js, React, Tailwind and Gemini. Every step links to its source."
     >
-      <div className="flex items-center gap-2 mb-6 border-b border-slate-800 pb-4">
-        <Workflow aria-hidden className="w-5 h-5 text-amber-400" />
-        <h2
-          id="architecture-heading"
-          className="text-lg font-serif font-semibold text-slate-100 tracking-wide"
-        >
-          How This Site Works
-        </h2>
-      </div>
-
-      <ol className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <ol className="space-y-3">
         {STEPS.map((step, idx) => (
           <motion.li
             key={step.title}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
             transition={{ delay: idx * 0.1, duration: 0.3 }}
-            className={`p-4 rounded-lg border ${step.color} relative flex flex-col justify-between`}
+            className="relative flex gap-4"
           >
-            <span className="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-semibold">
-              Step {idx + 1}
-            </span>
-            <h3 className="text-sm font-medium text-slate-100 mt-1">
-              {step.title}
-            </h3>
-            <p className="text-xs text-slate-300 mt-1">{step.desc}</p>
-            {idx < STEPS.length - 1 && (
-              <ArrowRight
+            <div className="flex flex-col items-center">
+              <span
                 aria-hidden
-                className="hidden sm:block absolute -right-3 top-1/2 -translate-y-1/2 text-amber-400/80 w-4 h-4 z-10"
-              />
-            )}
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 bg-slate-950 font-mono text-sm font-semibold ${step.accent}`}
+              >
+                {idx + 1}
+              </span>
+              {idx < STEPS.length - 1 && (
+                <span aria-hidden className="mt-1 w-0.5 flex-1 bg-slate-700" />
+              )}
+            </div>
+            <div className="flex-1 rounded-xl border border-slate-800 bg-slate-950/70 p-4 sm:p-5">
+              <h3 className="text-lg font-semibold text-slate-100">
+                {step.title}
+              </h3>
+              <p className="mt-1 text-base leading-relaxed text-slate-300">
+                {step.desc}
+              </p>
+              <a
+                href={`${SOURCE}${step.file}`}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 inline-flex items-center gap-1.5 rounded font-mono text-sm text-amber-300 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              >
+                {step.file}
+                <ExternalLink aria-hidden className="h-3.5 w-3.5" />
+                <span className="sr-only">(opens GitHub)</span>
+              </a>
+            </div>
           </motion.li>
         ))}
       </ol>
-    </section>
+
+      <h3 className="mt-8 text-lg font-semibold text-slate-100">
+        Why it&apos;s built this way
+      </h3>
+      <ul className="mt-3 space-y-2.5">
+        {DECISIONS.map((decision) => (
+          <li key={decision} className="flex gap-2.5 text-base text-slate-300">
+            <Check
+              aria-hidden
+              className="mt-1 h-4 w-4 shrink-0 text-emerald-400"
+            />
+            {decision}
+          </li>
+        ))}
+      </ul>
+    </WidgetCard>
   );
 }

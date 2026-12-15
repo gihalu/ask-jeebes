@@ -3,6 +3,11 @@ import type { ChatMessage } from "./chat-types";
 /** Limits that keep a public endpoint from being used to run up the API bill. */
 export const MAX_MESSAGES = 20;
 export const MAX_MESSAGE_LENGTH = 1_000;
+/**
+ * Earlier replies come back as history. They are clipped rather than
+ * rejected, so one long answer can't break the rest of the conversation.
+ */
+export const MAX_ASSISTANT_LENGTH = 2_000;
 
 export type ValidationResult =
   { ok: true; messages: ChatMessage[] } | { ok: false; error: string };
@@ -39,13 +44,18 @@ export function validateChatRequest(body: unknown): ValidationResult {
         error: "Each message needs non-empty string content.",
       };
     }
-    if (content.length > MAX_MESSAGE_LENGTH) {
+    if (role === "user" && content.length > MAX_MESSAGE_LENGTH) {
       return {
         ok: false,
         error: `Messages are limited to ${MAX_MESSAGE_LENGTH} characters.`,
       };
     }
-    cleaned.push({ role, content: content.trim() });
+    const text = content.trim();
+    cleaned.push({
+      role,
+      content:
+        role === "assistant" ? text.slice(0, MAX_ASSISTANT_LENGTH) : text,
+    });
   }
 
   // Gemini expects a conversation to open with a user turn, so drop any

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  MAX_ASSISTANT_LENGTH,
   MAX_MESSAGE_LENGTH,
   MAX_MESSAGES,
   toGeminiContents,
@@ -31,7 +32,21 @@ describe("validateChatRequest", () => {
     expect(validateChatRequest(body).ok).toBe(false);
   });
 
-  it("rejects messages over the length limit", () => {
+  it("clips long earlier replies instead of rejecting the conversation", () => {
+    const result = validateChatRequest({
+      messages: [
+        user("Hi"),
+        assistant("y".repeat(MAX_ASSISTANT_LENGTH + 50)),
+        user("More, please"),
+      ],
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.messages[1].content).toHaveLength(MAX_ASSISTANT_LENGTH);
+    }
+  });
+
+  it("rejects questions over the length limit", () => {
     const result = validateChatRequest({
       messages: [user("x".repeat(MAX_MESSAGE_LENGTH + 1))],
     });

@@ -25,7 +25,7 @@ Answer only from the candidate details below. If the details don't cover a quest
 const GUIDELINES = `
 GUIDELINES:
 1. Maintain a polite, polished, and witty butler persona at all times.
-2. Keep your conversational response ('text') under 150 words.
+2. Keep your conversational response ('text') under 150 words. Write plain sentences with no Markdown, because the chat shows text as is.
 3. Set 'activeWidget' when a visual would help:
    - "timeline": career history, experience, or chronology.
    - "skills-matrix": technical skills, stacks, or expertise.

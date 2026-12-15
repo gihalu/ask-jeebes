@@ -25,8 +25,9 @@ A few decisions worth calling out:
 
 - **The model picks a widget, it doesn't fill one.** Gemini only returns a widget id from a fixed list. The timeline and skills data live in [`src/data/profile.ts`](src/data/profile.ts), so the visuals can never show an invented job or skill.
 - **One source of truth for the wire format.** [`src/lib/chat-types.ts`](src/lib/chat-types.ts) holds the request and response types and the list of widget ids. The client, the route handler and the Gemini response schema all use it.
-- **The public endpoint is bounded.** [`src/lib/chat.ts`](src/lib/chat.ts) caps the conversation at 20 messages of 1,000 characters each and rejects anything malformed before it reaches the model.
+- **The public endpoint is bounded.** [`src/lib/chat.ts`](src/lib/chat.ts) caps the conversation at 20 messages, limits each question to 1,000 characters, clips long earlier replies and rejects anything malformed before it reaches the model.
 - **Answers are grounded.** The system prompt includes [`src/data/public-resume.md`](src/data/public-resume.md) and tells the model to say so when the resume doesn't cover a question, rather than guess.
+- **Useful without the model.** Every panel can be opened from the tab bar, so a visitor can browse the experience, skills and architecture even if Gemini is slow or down.
 - **Accessible by default.** The conversation is a live region, controls are labelled, and animation respects the visitor's reduced-motion setting.
 
 ## Project layout
@@ -34,18 +35,19 @@ A few decisions worth calling out:
 ```
 src/
   app/
-    page.tsx              Chat UI and widget viewport
+    page.tsx              Chat UI, panel tabs and the phone layout
     layout.tsx            Fonts and page metadata
     api/chat/route.ts     Gemini call with model fallback
   components/
     TieredLoadingIndicator.tsx   Loading messages that change the longer a reply takes
-    widgets/              One component per widget id
+    widgets/              One component per panel, in a shared WidgetCard frame
   data/
     public-resume.md      Context the model answers from
     profile.ts            Structured data the widgets render
   lib/
     chat-types.ts         Shared request and response types
     chat.ts               Request validation and Gemini formatting
+    widgets.ts            Panel names shown in tabs and chat buttons
 ```
 
 ## Running it locally
