@@ -23,8 +23,8 @@ export const PREPARED_ANSWERS = {
     text: "Day to day, Aaron works in Vue 3 with Pinia, strict TypeScript, Tailwind CSS and Vite, tests with Cypress and Vitest, and ships through GitLab CI/CD. Aaron has also shipped Angular and React to production, built single-spa micro-frontends and Storybook component libraries, and knows enough Node.js, Nest.js, GraphQL and PostgreSQL to own the API contract. More recently that toolkit includes AI coding agents such as Claude Code, Gemini CLI and OpenCode. The Skills panel lays it all out.",
   },
   "What has Aaron done as a tech lead?": {
-    activeWidget: "timeline",
-    text: "A good deal. At Enlighten, Aaron leads frontend architecture for one project team building four sub-applications, and mentors developers at every level on that team and across other projects. Aaron moved the core platform from Vue 2 to the Vue 3 Composition API with no downtime or missed releases, converted legacy JavaScript to strict TypeScript with type checks in CI, and cut the test pipeline from over 60 minutes to under 12 with lazy mocking and sharding. Aaron also led the company's frontend guild, whose showcases made up over two-thirds of the organization's technical events in 2025.",
+    activeWidget: "highlights",
+    text: "A good deal. At Enlighten, Aaron leads frontend architecture for one project team building four sub-applications, and mentors developers at every level on that team and across other projects. Aaron moved the core platform from Vue 2 to the Vue 3 Composition API with no downtime or missed releases, converted legacy JavaScript to strict TypeScript with type checks in CI, and cut the test pipeline from over 60 minutes to under 12 with lazy mocking and sharding. Aaron also led the company's frontend guild, whose showcases made up over two-thirds of the organization's technical events in 2025. The Highlights panel tells a few of these stories in full.",
   },
   "How does Aaron work with AI?": {
     activeWidget: "skills-matrix",
@@ -38,7 +38,7 @@ export const PREPARED_ANSWERS = {
 
 /** Shown when no model is available and no prepared answer fits. */
 export const UNAVAILABLE_REPLY =
-  "My apologies, but my connection to the archive is down at the moment, so I can't take new questions. I do have answers ready for the suggested questions, and the panels beside me hold Aaron's experience, skills and how this site is built.";
+  "My apologies, but my connection to the archive is down at the moment, so I can't take new questions. I do have answers ready for the suggested questions, and the panels beside me hold Aaron's experience, highlights, skills and how this site is built.";
 
 const BY_NORMALIZED = new Map<string, PreparedAnswer>(
   SUGGESTED_QUESTIONS.map((question) => [

@@ -98,6 +98,7 @@ GUIDELINES:
 2. Keep your conversational response ('text') under 150 words. Write plain sentences with no Markdown, because the chat shows text as is.
 3. Set 'activeWidget' when a visual would help:
    - "timeline": career history, experience, or chronology.
+   - "highlights": leadership, impact, results, mentoring, or standout projects, including AI work.
    - "skills-matrix": technical skills, stacks, or expertise.
    - "api-sandbox": how this site's API works, or interactive API demos.
    - "architecture": how this site is built, system design, or workflows.

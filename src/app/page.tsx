@@ -23,6 +23,7 @@ import {
 } from "@/components/source/ViewSourceProvider";
 import { ApiSandboxWidget } from "@/components/widgets/ApiSandboxWidget";
 import { ArchitectureWidget } from "@/components/widgets/ArchitectureWidget";
+import { HighlightsWidget } from "@/components/widgets/HighlightsWidget";
 import { OverviewWidget } from "@/components/widgets/OverviewWidget";
 import { SkillsMatrixWidget } from "@/components/widgets/SkillsMatrixWidget";
 import { TimelineWidget } from "@/components/widgets/TimelineWidget";
@@ -60,6 +61,8 @@ function renderWidget(widget: WidgetId | null, onAsk: (q: string) => void) {
   switch (widget) {
     case "timeline":
       return <TimelineWidget />;
+    case "highlights":
+      return <HighlightsWidget />;
     case "skills-matrix":
       return <SkillsMatrixWidget />;
     case "api-sandbox":
@@ -73,6 +76,7 @@ function renderWidget(widget: WidgetId | null, onAsk: (q: string) => void) {
 
 const TAB_ORDER: WidgetId[] = [
   "timeline",
+  "highlights",
   "skills-matrix",
   "architecture",
   "api-sandbox",

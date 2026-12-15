@@ -11,7 +11,7 @@ const DEFAULT_QUESTION = "Greetings, Jeebes! What does Aaron work on?";
 
 const RESPONSE_SHAPE = `{
   "text": string,
-  "activeWidget": "timeline" | "skills-matrix" | "api-sandbox" | "architecture" | null,
+  "activeWidget": "timeline" | "highlights" | "skills-matrix" | "api-sandbox" | "architecture" | null,
   "origin": "model" | "backup" | "saved" | "prepared" | "unavailable" | "error"
 }`;
 

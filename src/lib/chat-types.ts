@@ -6,6 +6,7 @@
 /** Every widget the right-hand viewport can show. */
 export const WIDGET_IDS = [
   "timeline",
+  "highlights",
   "skills-matrix",
   "api-sandbox",
   "architecture",

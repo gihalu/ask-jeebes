@@ -58,6 +58,60 @@ export const CAREER_TIMELINE: TimelineEntry[] = [
   },
 ];
 
+/** A short case study: the problem, what Aaron did, and what changed. */
+export interface Highlight {
+  title: string;
+  problem: string;
+  action: string;
+  result: string;
+  tags: string[];
+}
+
+/**
+ * Case studies for the Highlights panel, drawn from the Enlighten entries in
+ * public-resume.md.
+ */
+export const HIGHLIGHTS: Highlight[] = [
+  {
+    title: "Vue 2 to Vue 3 without pausing features",
+    problem:
+      "The main case management app was on an aging Vue 2, Vuex and Webpack stack, and contract work couldn't stop for a rewrite.",
+    action:
+      "Led the move to Vue 3, the Composition API and Pinia on a parallel branch and release plan, merging the team's feature work in as it landed.",
+    result:
+      "No downtime and no missed releases, with a smaller production bundle and faster reloads in development.",
+    tags: ["Vue 3", "Pinia", "Vite"],
+  },
+  {
+    title: "Leading a team that doubled",
+    problem:
+      "The frontend team doubled in size with mixed experience, putting sprint predictability and code quality at risk.",
+    action:
+      "Balanced work across one team's four sub-applications, mentored developers on the team and across other projects, and set up HackerRank screening for hiring.",
+    result:
+      "Release schedules held across all four sub-applications, and new developers got up to speed faster.",
+    tags: ["Leadership", "Mentoring", "Hiring"],
+  },
+  {
+    title: "Playbooks that coding agents follow",
+    problem:
+      "Coding guidelines had drifted across more than 20 folders, so developers and AI agents worked from stale rules.",
+    action:
+      "Replaced scattered notes with a local playbook in each folder and a rule that agents read it before changing any code.",
+    result: "Far fewer linting and formatting violations from agent changes.",
+    tags: ["AI agents", "Developer experience"],
+  },
+  {
+    title: "JavaScript to strict TypeScript",
+    problem:
+      "Two legacy JavaScript apps had silent runtime errors and frequent null crashes while parsing data.",
+    action:
+      "Led their conversion to strict TypeScript, typed every API payload, and added type checks to the GitLab CI build.",
+    result: "Runtime type-mismatch crashes in production stopped.",
+    tags: ["TypeScript", "GitLab CI"],
+  },
+];
+
 export interface SkillGroup {
   label: string;
   /** Short, honest context for the group, shown under the label. */
