@@ -16,6 +16,7 @@ export function OverviewWidget({ onAsk }: OverviewWidgetProps) {
   return (
     <WidgetCard
       id="overview"
+      source="overview"
       icon={UserRound}
       title={PROFILE.name}
       description={PROFILE.headline}

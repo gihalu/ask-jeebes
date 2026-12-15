@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Bot,
+  Braces,
   Code2,
   LayoutGrid,
   RotateCcw,
@@ -15,6 +16,11 @@ import {
 } from "lucide-react";
 
 import { TieredLoadingIndicator } from "@/components/TieredLoadingIndicator";
+import { SourceButton } from "@/components/source/SourceButton";
+import {
+  ViewSourceProvider,
+  useViewSource,
+} from "@/components/source/ViewSourceProvider";
 import { ApiSandboxWidget } from "@/components/widgets/ApiSandboxWidget";
 import { ArchitectureWidget } from "@/components/widgets/ArchitectureWidget";
 import { OverviewWidget } from "@/components/widgets/OverviewWidget";
@@ -71,6 +77,15 @@ const TABS: { id: WidgetId | null; label: string }[] = [
 ];
 
 export default function Home() {
+  return (
+    <ViewSourceProvider>
+      <ChatApp />
+    </ViewSourceProvider>
+  );
+}
+
+function ChatApp() {
+  const { enabled: codeMode, setEnabled: setCodeMode } = useViewSource();
   const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -179,6 +194,7 @@ export default function Home() {
         {/* Chat panel: left column on desktop, its own screen on phones */}
         <section
           aria-label="Chat with Jeebes"
+          data-source="chat"
           className={`${mobileView === "chat" ? "flex" : "hidden"} relative h-full w-full flex-col bg-slate-900/50 lg:flex lg:w-[42%] lg:max-w-[640px] lg:border-r lg:border-slate-800`}
         >
           <header className="flex items-center justify-between gap-3 border-b border-slate-800 bg-slate-950/90 px-4 py-3.5 shadow-sm sm:px-5">
@@ -211,6 +227,19 @@ export default function Home() {
                   <span className="sr-only sm:hidden">New chat</span>
                 </button>
               )}
+              <button
+                type="button"
+                aria-pressed={codeMode}
+                onClick={() => setCodeMode(!codeMode)}
+                className={`flex items-center gap-1.5 rounded-md border px-2.5 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                  codeMode
+                    ? "border-sky-400/50 bg-sky-950/60 text-sky-200"
+                    : "border-transparent text-slate-300 hover:bg-slate-800 hover:text-slate-100"
+                }`}
+              >
+                <Braces aria-hidden className="h-4 w-4" />
+                <span className="sr-only sm:not-sr-only">View code</span>
+              </button>
               <a
                 href={REPO_URL}
                 target="_blank"
@@ -218,7 +247,7 @@ export default function Home() {
                 className="flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm text-slate-300 transition-colors hover:bg-slate-800 hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
               >
                 <Code2 aria-hidden className="h-4 w-4" />
-                <span className="hidden sm:inline">Source</span>
+                <span className="hidden sm:inline">GitHub</span>
                 <span className="sr-only sm:hidden">View source on GitHub</span>
                 <span className="sr-only">(opens in a new tab)</span>
               </a>
@@ -232,6 +261,19 @@ export default function Home() {
               </button>
             </div>
           </header>
+
+          {codeMode && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-sky-400/30 bg-sky-950/40 px-4 py-2.5 sm:px-5">
+              <p className="min-w-[14rem] flex-1 text-sm text-sky-100">
+                Each section now has a View code button. With a mouse, you can
+                also Ctrl+click any section (Cmd+click on a Mac).
+              </p>
+              <SourceButton id="chat" />
+            </div>
+          )}
+          <p aria-live="polite" className="sr-only">
+            {codeMode ? "View code is on." : ""}
+          </p>
 
           <div
             role="log"

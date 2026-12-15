@@ -14,6 +14,7 @@ export function SkillsMatrixWidget() {
   return (
     <WidgetCard
       id="skills"
+      source="skills"
       icon={Cpu}
       title="Skills"
       description="Grouped by how they are used, not by a self-rated score."
