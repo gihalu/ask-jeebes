@@ -9,7 +9,7 @@ My day-to-day stack is Vue 3 and TypeScript. I built this to sharpen my React, s
 ## How it works
 
 ```
-React client (src/app/page.tsx)
+React client (useChat in src/hooks/use-chat.ts)
   │  POST /api/chat  { messages: [{ role, content }] }
   ▼
 Route handler (src/app/api/chat/route.ts)
@@ -39,18 +39,23 @@ A few decisions worth calling out:
 ```
 src/
   app/
-    page.tsx              Chat UI, panel tabs and the phone layout
-    layout.tsx            Fonts and page metadata
+    page.tsx              Lays out the chat beside the panels and connects them
+    layout.tsx            Fonts and page metadata, including the link preview
+    opengraph-image.tsx   The preview image shown when the link is shared
     api/chat/route.ts     Cerebras, then Gemini with model fallback, saved and prepared answers
     source/[id]/route.ts  Static copies of the source files the code viewer shows
   components/
+    chat/                 ChatHeader, MessageList and ChatInput
+    DetailsPanel.tsx      The panel tabs and the panel they show
     TieredLoadingIndicator.tsx   Loading messages that change the longer a reply takes
     source/               View code mode, its buttons and the code viewer
     widgets/              One component per panel, in a shared WidgetCard frame
   data/
     public-resume.md      Context the model answers from
     prepared-answers.ts   Backup answers to the suggested questions
-    profile.ts            Structured data the widgets render
+    profile.ts            Structured data the widgets render, and contact links
+  hooks/
+    use-chat.ts           The conversation: messages, sending, New chat
   lib/
     answer-cache.ts       Short-lived cache of answers to opening questions
     cerebras.ts           The first-choice model on Cerebras, called with fetch
