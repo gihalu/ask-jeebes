@@ -29,10 +29,13 @@ export const GEMINI_API_VERSION = "v1beta";
 
 /**
  * How long to wait on one model before trying the next. The SDK sends this to
- * Gemini as the request deadline, and Gemini rejects any deadline under 10
- * seconds with a 400, so this is also the shortest timeout a model can get.
+ * Gemini as the request deadline. Answers over the whole resume often take
+ * close to 10 seconds, so a 10-second deadline turned many of them into 504s.
  */
-export const MODEL_TIMEOUT_MS = 10_000;
+export const MODEL_TIMEOUT_MS = 15_000;
+
+/** Gemini rejects any deadline under 10 seconds with a 400. */
+export const MIN_MODEL_TIMEOUT_MS = 10_000;
 
 /**
  * How long a visitor waits in total before Jeebes gives up. When a backup
@@ -198,8 +201,10 @@ async function askGemini(
   const failures: string[] = [];
   const deadline = Date.now() + budgetMs;
   for (const modelName of candidateModels()) {
-    // A shorter deadline would be rejected outright, so stop instead.
-    if (deadline - Date.now() < MODEL_TIMEOUT_MS) {
+    // The last try gets what time is left, but never less than Gemini's
+    // minimum, which it would reject outright.
+    const timeout = Math.min(MODEL_TIMEOUT_MS, deadline - Date.now());
+    if (timeout < MIN_MODEL_TIMEOUT_MS) {
       failures.push(`${modelName}: skipped, out of time`);
       continue;
     }
@@ -208,7 +213,7 @@ async function askGemini(
         model: modelName,
         contents,
         config: {
-          httpOptions: { timeout: MODEL_TIMEOUT_MS },
+          httpOptions: { timeout },
           thinkingConfig: { thinkingLevel: THINKING_LEVEL },
           systemInstruction,
           responseMimeType: "application/json",

@@ -21,6 +21,7 @@ const {
   candidateModels,
   resetChatState,
   GEMINI_API_VERSION,
+  MIN_MODEL_TIMEOUT_MS,
   MODEL_TIMEOUT_MS,
   OUTAGE_COOLDOWN_MS,
   THINKING_LEVEL,
@@ -177,9 +178,15 @@ describe("POST /api/chat", () => {
       const timeouts = generateContent.mock.calls.map(
         ([args]) => args.config.httpOptions.timeout,
       );
-      // Gemini rejects a deadline under 10 seconds, so no model gets less.
-      expect(timeouts.every((t: number) => t === MODEL_TIMEOUT_MS)).toBe(true);
-      expect(MODEL_TIMEOUT_MS).toBeGreaterThanOrEqual(10_000);
+      // Gemini rejects a deadline under 10 seconds, so no model gets less,
+      // and none gets more than the per-model timeout.
+      expect(MIN_MODEL_TIMEOUT_MS).toBe(10_000);
+      expect(
+        timeouts.every(
+          (t: number) => t >= MIN_MODEL_TIMEOUT_MS && t <= MODEL_TIMEOUT_MS,
+        ),
+      ).toBe(true);
+      expect(timeouts[0]).toBe(MODEL_TIMEOUT_MS);
       expect(
         timeouts.reduce((a: number, b: number) => a + b, 0),
       ).toBeLessThanOrEqual(TOTAL_BUDGET_MS);
@@ -386,7 +393,9 @@ describe("POST /api/chat with a backup model", () => {
       const body = await (await pending).json();
 
       expect(body.origin).toBe("backup");
-      const geminiTime = generateContent.mock.calls.length * MODEL_TIMEOUT_MS;
+      const geminiTime = generateContent.mock.calls
+        .map(([args]) => args.config.httpOptions.timeout as number)
+        .reduce((a, b) => a + b, 0);
       expect(geminiTime + BACKUP_TIMEOUT_MS).toBeLessThanOrEqual(
         TOTAL_BUDGET_MS,
       );
