@@ -50,7 +50,7 @@ describe("accessibility", () => {
     await expectNoViolations(container);
   });
 
-  it.each(["Experience", "Skills", "How it's built", "API"])(
+  it.each(["Experience", "Highlights", "Skills", "How it's built", "API"])(
     "has no axe violations with the %s panel open",
     async (label) => {
       const { container } = render(<Home />);

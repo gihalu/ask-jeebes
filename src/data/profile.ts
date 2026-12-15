@@ -37,8 +37,8 @@ export const CAREER_TIMELINE: TimelineEntry[] = [
     company: "BMW Manufacturing",
     period: "2016 – 2020",
     summary:
-      "Designed and built Vue.js portals on a Nest.js and GraphQL backend, including metadata-driven form engines configured from JSON.",
-    stack: ["Vue.js", "Nest.js", "GraphQL"],
+      "Designed and built Vue.js portals, including metadata-driven form engines configured from JSON, and a Nest.js API gateway with GraphQL and an OAuth 2.0 sign-in integration.",
+    stack: ["Vue.js", "Nest.js", "GraphQL", "OAuth 2.0"],
   },
   {
     role: "SharePoint Developer",
@@ -55,6 +55,61 @@ export const CAREER_TIMELINE: TimelineEntry[] = [
     summary:
       "Built reporting, tracking and KPI dashboard tools for operations teams with SQL, VBA, SharePoint and jQuery.",
     stack: ["SQL", "VBA", "SharePoint", "jQuery"],
+  },
+];
+
+/** A short case study: the problem, what Aaron did, and what changed. */
+export interface Highlight {
+  title: string;
+  problem: string;
+  action: string;
+  result: string;
+  tags: string[];
+}
+
+/**
+ * Case studies for the Highlights panel, drawn from the Enlighten entries in
+ * public-resume.md.
+ */
+export const HIGHLIGHTS: Highlight[] = [
+  {
+    title: "Vue 2 to Vue 3 without pausing features",
+    problem:
+      "The main case management app was on an aging Vue 2, Vuex and Webpack stack, and contract work couldn't stop for a rewrite.",
+    action:
+      "Led the move to Vue 3, the Composition API and Pinia on a parallel branch and release plan, merging the team's feature work in as it landed.",
+    result:
+      "No downtime and no missed releases, with a smaller production bundle and faster reloads in development.",
+    tags: ["Vue 3", "Pinia", "Vite"],
+  },
+  {
+    title: "Leading a team that doubled",
+    problem:
+      "The frontend team doubled in size with mixed experience, putting sprint predictability and code quality at risk.",
+    action:
+      "Balanced work across one team's four sub-applications, mentored developers on the team and across other projects, and set up HackerRank screening for hiring.",
+    result:
+      "Release schedules held across all four sub-applications, and new developers got up to speed faster.",
+    tags: ["Leadership", "Mentoring", "Hiring"],
+  },
+  {
+    title: "Playbooks that coding agents follow",
+    problem:
+      "Coding guidelines had drifted across more than 20 folders, so developers and AI agents worked from stale rules.",
+    action:
+      "Replaced scattered notes with a local playbook in each folder and a rule that agents read it before changing any code.",
+    result: "Far fewer linting and formatting violations from agent changes.",
+    tags: ["AI agents", "Developer experience"],
+  },
+  {
+    title: "A test pipeline from an hour to under 12 minutes",
+    problem:
+      "The test suites took over an hour, because hundreds of mock files loaded up front and the end-to-end tests ran one after another on a single node.",
+    action:
+      "Built a small index so each mock file loads only when a test asks for it, and split the end-to-end tests evenly across five parallel GitLab CI nodes.",
+    result:
+      "The pipeline went from over 60 minutes to under 12, so developers hear back on a change far sooner.",
+    tags: ["GitLab CI", "End-to-end tests", "Test performance"],
   },
 ];
 
@@ -89,7 +144,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
       "Several LLMs",
       "Agent skills & custom commands",
       "Custom agents & guided workflows",
-      "Gemini API (this site)",
+      "Cerebras & Gemini APIs (this site)",
     ],
   },
   {
@@ -106,6 +161,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
       "GraphQL",
       "REST / OpenAPI",
       "WebSockets",
+      "OAuth 2.0",
       "PostgreSQL",
       "SQL Server",
     ],

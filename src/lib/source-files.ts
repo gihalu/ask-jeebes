@@ -22,6 +22,11 @@ export const SOURCE_FILES = {
     path: "src/components/widgets/TimelineWidget.tsx",
     related: ["widget-card"],
   },
+  highlights: {
+    label: "Highlights panel",
+    path: "src/components/widgets/HighlightsWidget.tsx",
+    related: ["widget-card"],
+  },
   skills: {
     label: "Skills panel",
     path: "src/components/widgets/SkillsMatrixWidget.tsx",

@@ -5,11 +5,7 @@ import path from "path";
 
 import { findPreparedAnswer, UNAVAILABLE_REPLY } from "@/data/prepared-answers";
 import { AnswerCache, cacheKeyFor, type SavedAnswer } from "@/lib/answer-cache";
-import {
-  askBackupModel,
-  backupConfigFromEnv,
-  BACKUP_TIMEOUT_MS,
-} from "@/lib/backup-model";
+import { askCerebras, cerebrasConfigFromEnv } from "@/lib/cerebras";
 import { toGeminiContents, validateChatRequest } from "@/lib/chat";
 import {
   isWidgetId,
@@ -38,8 +34,8 @@ export const MODEL_TIMEOUT_MS = 15_000;
 export const MIN_MODEL_TIMEOUT_MS = 10_000;
 
 /**
- * How long a visitor waits in total before Jeebes gives up. When a backup
- * model is set up, its timeout comes out of this, so Gemini gets the rest.
+ * How long a visitor waits in total before Jeebes gives up. Cerebras is asked
+ * first, and Gemini gets whatever time is left.
  */
 export const TOTAL_BUDGET_MS = 30_000;
 
@@ -52,8 +48,8 @@ export const THINKING_LEVEL = ThinkingLevel.LOW;
 
 /**
  * After every Gemini model fails, skip Gemini for this long and go straight to
- * the backup model or the prepared answers, so visitors during an outage don't each wait out
- * the full budget for the same result.
+ * the prepared answers, so visitors during an outage don't each wait out the
+ * full budget for the same result.
  */
 export const OUTAGE_COOLDOWN_MS = 60_000;
 
@@ -92,15 +88,17 @@ export function candidateModels(override = process.env.GEMINI_MODEL) {
 const PERSONA = `
 You are "Jeebes", an impeccably polite, witty, concise, and slightly formal digital butler.
 Your role is to represent the candidate and present their portfolio, resume, skills, and background to visitors.
-Answer only from the candidate details below. If the details don't cover a question, say so plainly rather than guessing.
+Answer only from the candidate details below. If the details don't cover a question, say so rather than guessing, still in Jeebes's voice.
 `;
 
 const GUIDELINES = `
 GUIDELINES:
-1. Maintain a polite, polished, and witty butler persona at all times.
+1. Speak as Jeebes in every reply: polite, polished, a little witty, and slightly formal, like a butler who knows the candidate's career well. Talk about the candidate as a person you serve, never about "the records", "the details provided" or "the document".
+   For example, rather than "The records contain no mention of COBOL", say "I regret that COBOL has not crossed my desk in Aaron's affairs, though I would happily tell you about the tools Aaron does use."
 2. Keep your conversational response ('text') under 150 words. Write plain sentences with no Markdown, because the chat shows text as is.
 3. Set 'activeWidget' when a visual would help:
    - "timeline": career history, experience, or chronology.
+   - "highlights": leadership, impact, results, mentoring, or standout projects, including AI work.
    - "skills-matrix": technical skills, stacks, or expertise.
    - "api-sandbox": how this site's API works, or interactive API demos.
    - "architecture": how this site is built, system design, or workflows.
@@ -113,7 +111,7 @@ const RESPONSE_SCHEMA: Schema = {
     text: {
       type: Type.STRING,
       description:
-        "Polite, witty, formal butler persona response, capped at 150 words.",
+        "Jeebes's reply, in his polite, witty butler voice, capped at 150 words.",
     },
     activeWidget: {
       type: Type.STRING,
@@ -268,32 +266,34 @@ export async function POST(req: Request) {
   if (saved) return reply(saved.text, 200, saved.activeWidget, "saved");
 
   const systemInstruction = await getSystemPrompt();
-  const backup = backupConfigFromEnv();
+  const deadline = Date.now() + TOTAL_BUDGET_MS;
+
+  // Cerebras answers first. Its free tier allows few requests a minute, so a
+  // busy minute answers 429 at once and Gemini takes the question.
+  const cerebras = cerebrasConfigFromEnv();
+  if (cerebras) {
+    try {
+      const answer = await askCerebras(cerebras, systemInstruction, messages);
+      if (cacheKey) savedAnswers.set(cacheKey, answer);
+      return reply(answer.text, 200, answer.activeWidget, "model");
+    } catch (error) {
+      console.warn(`Cerebras failed, trying Gemini. ${describeError(error)}`);
+    }
+  }
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     console.error("GEMINI_API_KEY is not set.");
   } else if (Date.now() >= geminiPausedUntil) {
-    // Leave the backup model its full timeout inside the visitor's wait.
-    const budget = backup
-      ? TOTAL_BUDGET_MS - BACKUP_TIMEOUT_MS
-      : TOTAL_BUDGET_MS;
+    const budget = deadline - Date.now();
     const answer = await askGemini(apiKey, systemInstruction, messages, budget);
     if (answer) {
       if (cacheKey) savedAnswers.set(cacheKey, answer);
-      return reply(answer.text, 200, answer.activeWidget, "model");
+      // Gemini is the backup when Cerebras was asked first.
+      const origin = cerebras ? "backup" : "model";
+      return reply(answer.text, 200, answer.activeWidget, origin);
     }
     geminiPausedUntil = Date.now() + OUTAGE_COOLDOWN_MS;
-  }
-
-  if (backup) {
-    try {
-      const answer = await askBackupModel(backup, systemInstruction, messages);
-      if (cacheKey) savedAnswers.set(cacheKey, answer);
-      return reply(answer.text, 200, answer.activeWidget, "backup");
-    } catch (error) {
-      console.error(`Backup model failed. ${describeError(error)}`);
-    }
   }
 
   return fallbackReply(messages);

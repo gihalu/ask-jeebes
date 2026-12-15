@@ -6,6 +6,7 @@
 /** Every widget the right-hand viewport can show. */
 export const WIDGET_IDS = [
   "timeline",
+  "highlights",
   "skills-matrix",
   "api-sandbox",
   "architecture",
@@ -32,9 +33,9 @@ export interface ChatRequest {
 
 /**
  * Where a reply came from:
- * - "model": Gemini answered just now.
- * - "backup": Gemini failed, and the backup model from a second provider
- *   answered instead.
+ * - "model": the first-choice model answered just now: gpt-oss-120b on
+ *   Cerebras, or Gemini when no Cerebras key is set.
+ * - "backup": Cerebras failed or was busy, and Gemini answered instead.
  * - "saved": a recent model answer to the same first question, reused.
  * - "prepared": no model was available, so a written-ahead answer to a
  *   suggested question was used.

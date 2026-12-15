@@ -64,8 +64,8 @@ export function OverviewWidget({ onAsk }: OverviewWidgetProps) {
           ))}
         </ul>
         <p className="mt-4 text-sm text-slate-300">
-          Or open Experience, Skills, How it&apos;s built and API from the tabs
-          above.
+          Or open Experience, Highlights, Skills, How it&apos;s built and API
+          from the tabs above.
         </p>
       </div>
     </WidgetCard>

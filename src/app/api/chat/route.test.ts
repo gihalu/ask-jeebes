@@ -27,7 +27,7 @@ const {
   THINKING_LEVEL,
   TOTAL_BUDGET_MS,
 } = await import("./route");
-const { BACKUP_TIMEOUT_MS } = await import("@/lib/backup-model");
+const { CEREBRAS_TIMEOUT_MS } = await import("@/lib/cerebras");
 const { PREPARED_ANSWERS, UNAVAILABLE_REPLY } =
   await import("@/data/prepared-answers");
 
@@ -68,7 +68,7 @@ describe("POST /api/chat", () => {
   beforeEach(() => {
     resetChatState();
     vi.stubEnv("GEMINI_API_KEY", "test-key");
-    vi.stubEnv("BACKUP_API_KEY", "");
+    vi.stubEnv("CEREBRAS_API_KEY", "");
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
@@ -322,12 +322,12 @@ describe("POST /api/chat", () => {
   });
 });
 
-describe("POST /api/chat with a backup model", () => {
-  const backupFetch = vi.fn<typeof fetch>();
+describe("POST /api/chat with Cerebras first", () => {
+  const cerebrasFetch = vi.fn<typeof fetch>();
 
-  function backupReplies(text: string, activeWidget = "none") {
+  function cerebrasReplies(text: string, activeWidget = "none") {
     // A Response body can be read once, so each call gets a new one.
-    backupFetch.mockImplementation(async () =>
+    cerebrasFetch.mockImplementation(async () =>
       Response.json({
         choices: [
           { message: { content: JSON.stringify({ text, activeWidget }) } },
@@ -336,11 +336,17 @@ describe("POST /api/chat with a backup model", () => {
     );
   }
 
+  function cerebrasIsBusy() {
+    cerebrasFetch.mockImplementation(
+      async () => new Response("busy", { status: 429 }),
+    );
+  }
+
   beforeEach(() => {
     resetChatState();
     vi.stubEnv("GEMINI_API_KEY", "test-key");
-    vi.stubEnv("BACKUP_API_KEY", "backup-key");
-    vi.stubGlobal("fetch", backupFetch);
+    vi.stubEnv("CEREBRAS_API_KEY", "cerebras-key");
+    vi.stubGlobal("fetch", cerebrasFetch);
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
@@ -350,33 +356,57 @@ describe("POST /api/chat with a backup model", () => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     generateContent.mockReset();
-    backupFetch.mockReset();
+    cerebrasFetch.mockReset();
   });
 
-  it("doesn't call the backup when Gemini answers", async () => {
-    generateContent.mockResolvedValue({ text: JSON.stringify({ text: "Hi" }) });
-    const body = await (await POST(chatRequest(question))).json();
-    expect(body.origin).toBe("model");
-    expect(backupFetch).not.toHaveBeenCalled();
-  });
-
-  it("answers from the backup model when every Gemini model fails", async () => {
-    generateContent.mockRejectedValue(new Error("down"));
-    backupReplies("From the backup.", "timeline");
+  it("answers from Cerebras, with its widget, without calling Gemini", async () => {
+    cerebrasReplies("Certainly.", "timeline");
 
     const response = await POST(chatRequest(question));
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
-      text: "From the backup.",
+      text: "Certainly.",
       activeWidget: "timeline",
-      origin: "backup",
+      origin: "model",
     });
+    expect(generateContent).not.toHaveBeenCalled();
   });
 
-  it("leaves the backup its full timeout inside the visitor's wait", async () => {
+  it("asks Gemini when Cerebras is busy", async () => {
+    cerebrasIsBusy();
+    generateContent.mockResolvedValue({
+      text: JSON.stringify({
+        text: "Gemini here.",
+        activeWidget: "skills-matrix",
+      }),
+    });
+
+    const body = await (await POST(chatRequest(question))).json();
+
+    expect(body).toEqual({
+      text: "Gemini here.",
+      activeWidget: "skills-matrix",
+      origin: "backup",
+    });
+    expect(console.warn).toHaveBeenCalledWith(
+      expect.stringContaining("Cerebras failed"),
+    );
+  });
+
+  it("gives Gemini only the time Cerebras left inside the visitor's wait", async () => {
     vi.useFakeTimers();
     try {
+      // Cerebras and every Gemini model hang until their timeouts.
+      cerebrasFetch.mockImplementation(
+        () =>
+          new Promise((_, reject) =>
+            setTimeout(
+              () => reject(new Error("timed out")),
+              CEREBRAS_TIMEOUT_MS,
+            ),
+          ),
+      );
       generateContent.mockImplementation(
         ({ config }: { config: { httpOptions: { timeout: number } } }) =>
           new Promise((_, reject) =>
@@ -386,17 +416,17 @@ describe("POST /api/chat with a backup model", () => {
             ),
           ),
       );
-      backupReplies("Made it.");
 
       const pending = POST(chatRequest(question));
-      await vi.advanceTimersByTimeAsync(TOTAL_BUDGET_MS);
-      const body = await (await pending).json();
+      await vi.advanceTimersByTimeAsync(TOTAL_BUDGET_MS + 1_000);
+      const response = await pending;
 
-      expect(body.origin).toBe("backup");
+      expect(response.status).toBe(503);
       const geminiTime = generateContent.mock.calls
         .map(([args]) => args.config.httpOptions.timeout as number)
         .reduce((a, b) => a + b, 0);
-      expect(geminiTime + BACKUP_TIMEOUT_MS).toBeLessThanOrEqual(
+      expect(geminiTime).toBeGreaterThan(0);
+      expect(CEREBRAS_TIMEOUT_MS + geminiTime).toBeLessThanOrEqual(
         TOTAL_BUDGET_MS,
       );
     } finally {
@@ -404,33 +434,34 @@ describe("POST /api/chat with a backup model", () => {
     }
   });
 
-  it("goes straight to the backup while Gemini is paused after an outage", async () => {
+  it("still answers from Cerebras while Gemini is paused after an outage", async () => {
+    cerebrasIsBusy();
     generateContent.mockRejectedValue(new Error("down"));
-    backupReplies("Backup.");
     await POST(chatRequest(question));
     const geminiCalls = generateContent.mock.calls.length;
 
+    cerebrasReplies("Back on duty.");
     const body = await (
       await POST(
         chatRequest({ messages: [{ role: "user", content: "Another one" }] }),
       )
     ).json();
 
-    expect(body.origin).toBe("backup");
+    expect(body).toMatchObject({ text: "Back on duty.", origin: "model" });
     expect(generateContent).toHaveBeenCalledTimes(geminiCalls);
   });
 
-  it("uses the backup when no Gemini key is set", async () => {
+  it("answers from Cerebras when no Gemini key is set", async () => {
     vi.stubEnv("GEMINI_API_KEY", "");
-    backupReplies("Backup.");
+    cerebrasReplies("Cerebras alone.");
     const body = await (await POST(chatRequest(question))).json();
-    expect(body.origin).toBe("backup");
+    expect(body.origin).toBe("model");
     expect(generateContent).not.toHaveBeenCalled();
   });
 
-  it("falls back to the prepared answers when the backup fails too", async () => {
+  it("falls back to the prepared answers when both providers fail", async () => {
+    cerebrasIsBusy();
     generateContent.mockRejectedValue(new Error("down"));
-    backupFetch.mockResolvedValue(new Response("busy", { status: 429 }));
 
     const body = await (
       await POST(
@@ -441,19 +472,15 @@ describe("POST /api/chat with a backup model", () => {
     ).json();
 
     expect(body.origin).toBe("prepared");
-    expect(console.error).toHaveBeenCalledWith(
-      expect.stringContaining("Backup model failed"),
-    );
   });
 
-  it("saves a backup answer to an opening question like any other", async () => {
-    generateContent.mockRejectedValue(new Error("down"));
-    backupReplies("Worth keeping.");
+  it("saves a Cerebras answer to an opening question like any other", async () => {
+    cerebrasReplies("Worth keeping.");
     await POST(chatRequest(question));
 
     const again = await (await POST(chatRequest(question))).json();
 
     expect(again).toMatchObject({ text: "Worth keeping.", origin: "saved" });
-    expect(backupFetch).toHaveBeenCalledTimes(1);
+    expect(cerebrasFetch).toHaveBeenCalledTimes(1);
   });
 });

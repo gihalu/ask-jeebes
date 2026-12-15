@@ -6,17 +6,17 @@ import {
 } from "./chat-types";
 
 /**
- * A second model from another provider, tried when every Gemini model fails.
- * It speaks the OpenAI-compatible chat completions format, which most
- * providers offer, so it needs no extra package: plain fetch is enough.
- * Cerebras is the default because it answers in about a second and its free
- * tier allows a 65K-token context, enough for the whole resume.
+ * The model that answers first: gpt-oss-120b on Cerebras. It answers in about
+ * a second, where Gemini's free tier often ran past its deadline, and the free
+ * tier allows a 65K-token context, enough for the whole resume. Cerebras
+ * speaks the OpenAI-compatible chat completions format, so plain fetch is
+ * enough and no extra package is needed.
  */
-export const DEFAULT_BACKUP_BASE_URL = "https://api.cerebras.ai/v1";
-export const DEFAULT_BACKUP_MODEL = "gpt-oss-120b";
+export const CEREBRAS_BASE_URL = "https://api.cerebras.ai/v1";
+export const DEFAULT_CEREBRAS_MODEL = "gpt-oss-120b";
 
-/** How long to wait on the backup model before giving up. */
-export const BACKUP_TIMEOUT_MS = 10_000;
+/** How long to wait on Cerebras before trying Gemini. */
+export const CEREBRAS_TIMEOUT_MS = 10_000;
 
 /** Room for the model's short reasoning plus a reply of up to 150 words. */
 const MAX_COMPLETION_TOKENS = 2_048;
@@ -24,25 +24,22 @@ const MAX_COMPLETION_TOKENS = 2_048;
 /** Stands in for "no widget", because strict schemas need every field. */
 const NO_WIDGET = "none";
 
-export interface BackupConfig {
+export interface CerebrasConfig {
   apiKey: string;
   baseUrl: string;
   model: string;
 }
 
-/** Reads the backup settings, or returns null when no key is set. */
-export function backupConfigFromEnv(
+/** Reads the Cerebras settings, or returns null when no key is set. */
+export function cerebrasConfigFromEnv(
   env: Record<string, string | undefined> = process.env,
-): BackupConfig | null {
-  const apiKey = env.BACKUP_API_KEY?.trim();
+): CerebrasConfig | null {
+  const apiKey = env.CEREBRAS_API_KEY?.trim();
   if (!apiKey) return null;
   return {
     apiKey,
-    baseUrl: (env.BACKUP_BASE_URL?.trim() || DEFAULT_BACKUP_BASE_URL).replace(
-      /\/+$/,
-      "",
-    ),
-    model: env.BACKUP_MODEL?.trim() || DEFAULT_BACKUP_MODEL,
+    baseUrl: CEREBRAS_BASE_URL,
+    model: env.CEREBRAS_MODEL?.trim() || DEFAULT_CEREBRAS_MODEL,
   };
 }
 
@@ -58,7 +55,7 @@ const RESPONSE_FORMAT = {
         text: {
           type: "string",
           description:
-            "Polite, witty, formal butler persona response, capped at 150 words.",
+            "Jeebes's reply, in his polite, witty butler voice, capped at 150 words.",
         },
         activeWidget: {
           type: "string",
@@ -72,32 +69,32 @@ const RESPONSE_FORMAT = {
   },
 } as const;
 
-export interface BackupAnswer {
+export interface CerebrasAnswer {
   text: string;
   activeWidget: WidgetId | null;
 }
 
-/** An HTTP error from the provider, with its status for the logs. */
-export class BackupModelError extends Error {
+/** An HTTP error from Cerebras, or a reply it can't read, for the logs. */
+export class CerebrasError extends Error {
   constructor(
     message: string,
     readonly status?: number,
   ) {
     super(message);
-    this.name = "BackupModelError";
+    this.name = "CerebrasError";
   }
 }
 
 /**
- * Asks the backup model the same question with the same system prompt.
- * Throws BackupModelError on an HTTP error or a reply it can't read.
+ * Asks Cerebras the visitor's question with the shared system prompt.
+ * Throws CerebrasError on an HTTP error or a reply it can't read.
  */
-export async function askBackupModel(
-  config: BackupConfig,
+export async function askCerebras(
+  config: CerebrasConfig,
   systemPrompt: string,
   messages: ChatMessage[],
   fetchImpl: typeof fetch = fetch,
-): Promise<BackupAnswer> {
+): Promise<CerebrasAnswer> {
   const response = await fetchImpl(`${config.baseUrl}/chat/completions`, {
     method: "POST",
     headers: {
@@ -116,11 +113,11 @@ export async function askBackupModel(
       reasoning_effort: "low",
       max_completion_tokens: MAX_COMPLETION_TOKENS,
     }),
-    signal: AbortSignal.timeout(BACKUP_TIMEOUT_MS),
+    signal: AbortSignal.timeout(CEREBRAS_TIMEOUT_MS),
   });
 
   if (!response.ok) {
-    throw new BackupModelError(
+    throw new CerebrasError(
       `${config.model}: HTTP ${response.status}`,
       response.status,
     );
@@ -131,18 +128,18 @@ export async function askBackupModel(
   };
   const content = data.choices?.[0]?.message?.content;
   if (!content) {
-    throw new BackupModelError(`${config.model}: empty reply`);
+    throw new CerebrasError(`${config.model}: empty reply`);
   }
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(content);
   } catch {
-    throw new BackupModelError(`${config.model}: reply was not JSON`);
+    throw new CerebrasError(`${config.model}: reply was not JSON`);
   }
   const { text, activeWidget } = (parsed ?? {}) as Record<string, unknown>;
   if (typeof text !== "string" || !text.trim()) {
-    throw new BackupModelError(`${config.model}: reply had no text`);
+    throw new CerebrasError(`${config.model}: reply had no text`);
   }
   return {
     text,
