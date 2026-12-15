@@ -16,18 +16,26 @@ const RESUME_PATH = path.join(process.cwd(), "src", "data", "public-resume.md");
 export const GEMINI_API_VERSION = "v1beta";
 
 /** How long to wait on one model before trying the next. */
-export const MODEL_TIMEOUT_MS = 15_000;
+export const MODEL_TIMEOUT_MS = 10_000;
+
+/** How long a visitor waits in total before Jeebes gives up. */
+export const TOTAL_BUDGET_MS = 25_000;
 
 /**
- * Models to try, in order, taken from the stable list at
- * https://ai.google.dev/gemini-api/docs/models. GEMINI_MODEL in the
- * environment goes first, and the "latest" alias is the last resort.
+ * Models to try, in order. GEMINI_MODEL in the environment goes first. The
+ * list spans several Flash generations on purpose: which models a key can use
+ * depends on its tier (the free tier doesn't include every model), and
+ * Google retires and renames models often. A model the key can't use fails
+ * fast with a 404 or 429, so a long list costs little. The "latest" alias is
+ * the last resort.
  */
 export function candidateModels(override = process.env.GEMINI_MODEL) {
   const models = [
     override?.trim(),
     "gemini-3.8-flash",
     "gemini-3.6-flash",
+    "gemini-3.5-flash",
+    "gemini-3.1-flash-lite",
     "gemini-flash-latest",
   ].filter((name): name is string => Boolean(name));
   return [...new Set(models)];
@@ -141,12 +149,20 @@ export async function POST(req: Request) {
   const contents = toGeminiContents(validation.messages);
 
   const failures: string[] = [];
+  const deadline = Date.now() + TOTAL_BUDGET_MS;
   for (const modelName of candidateModels()) {
+    const remaining = deadline - Date.now();
+    if (remaining < 1_000) {
+      failures.push(`${modelName}: skipped, out of time`);
+      continue;
+    }
     try {
       const response = await ai.models.generateContent({
         model: modelName,
         contents,
         config: {
+          // The last models get whatever time is left, not a full slot.
+          httpOptions: { timeout: Math.min(MODEL_TIMEOUT_MS, remaining) },
           systemInstruction,
           responseMimeType: "application/json",
           responseSchema: RESPONSE_SCHEMA,
