@@ -47,6 +47,7 @@ export function ArchitectureWidget() {
   return (
     <WidgetCard
       id="architecture"
+      source="architecture"
       icon={Workflow}
       title="How it's built"
       description="Next.js, React, Tailwind and Gemini. Every step links to its source."

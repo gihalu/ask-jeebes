@@ -10,6 +10,7 @@ export function TimelineWidget() {
   return (
     <WidgetCard
       id="timeline"
+      source="timeline"
       icon={Briefcase}
       title="Experience"
       description="From operations tooling in 2005 to frontend architecture today."

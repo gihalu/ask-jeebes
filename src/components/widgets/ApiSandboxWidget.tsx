@@ -79,6 +79,7 @@ export function ApiSandboxWidget() {
   return (
     <WidgetCard
       id="api"
+      source="api-sandbox"
       icon={Terminal}
       title="API"
       description="The chat runs on one JSON endpoint. Send it a question here, or copy the request as curl."
