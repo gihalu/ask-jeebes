@@ -8,6 +8,7 @@ This document is a highly detailed, un-summarized chronological technical knowle
 ## Technical Stack Overview
 *   **Languages:** TypeScript (Strict Mode), JavaScript (ES6+), HTML5, CSS3, SCSS, PowerShell, SQL, C#, VB Script, VBA.
 *   **Frontend Ecosystem:** Vue 3 (Composition API, `<script setup>`), Pinia (Setup Stores), Vue 2, Vue Router, Angular (v2-v11), Angular CLI, React (active contract delivery), Svelte (v4/v5, prototype only, not shipped to production), Storybook, Vite, Webpack, single-spa, System.js, Reka UI (Headless), Element Plus.
+*   **AI-Assisted Engineering:** Claude Code, Gemini CLI, OpenCode; experience across several LLMs; authoring agent skills, custom agents, custom commands and guided workflows for coding agents; Gemini API integration with structured output and model fallback (this portfolio site).
 *   **Backend & APIs:** Nest.js, Node.js, GraphQL, OpenAPI / Swagger, REST APIs, WebSockets, OpenID Connect.
 *   **Databases & Analytics:** PostgreSQL, SQL Server (SSMS), Teradata, MS Access, SSRS Report Builder, Adobe Experience Cloud (Launch, Analytics, Debugger).
 *   **Testing & Quality:** Cypress (E2E testing, mock response mapping), Histoire (Component Playbooks), Vitest, Jest.
@@ -23,7 +24,7 @@ This document is a highly detailed, un-summarized chronological technical knowle
 1.  **Enlighten, a Huntington Ingalls Industries (HII) Company** (September 2021 – Present)
     *   *Role:* Cloud Engineer 4 / Frontend Technical Lead
     *   *Client/Contract:* A U.S. federal government agency
-    *   *Scope:* Lead frontend architecture and team operations for **one project team building four sub-applications**. Actively mentor developers across experience levels (including mid-senior, junior, and automation roles). Maintained a single build that runs compliantly across multiple isolated, high-security network environments.
+    *   *Scope:* Lead frontend architecture and team operations for **one project team building four sub-applications**. Actively mentor developers on the team and across other projects, at every experience level (including mid-senior, junior, and automation roles). Maintained a single build that runs compliantly across multiple isolated, high-security network environments.
 2.  **BMW Financial Services** (2020 – 2021)
     *   *Role:* Senior Software Engineer (External-Facing Customer Applications Team)
     *   *Scope:* Co-architected MFE migrations and Angular component library documented in Storybook.
@@ -442,7 +443,7 @@ This log contains the complete chronological transaction history of Aaron Wagner
 *   **Technical Leadership: Team Scaling & Dev Mentorship**
     *   **Technical Context** : Agile scrum workflows, developer pairing, code quality standards, HackerRank assessments.
     *   **The Problem** : The frontend team doubled in size to support expanding contract scope, introducing varied experience levels that threatened sprint predictability and code quality.
-    *   **The Engineering Solution** : Provided technical leadership and balanced tasks for **one project team building four sub-applications**, while actively mentoring developers across experience levels, including mid-senior developers, junior developers, and test automation. Spearheaded the implementation of HackerRank screening assessments to standardize technical recruiting.
+    *   **The Engineering Solution** : Provided technical leadership and balanced tasks for **one project team building four sub-applications**, while actively mentoring developers on the team and across other projects, including mid-senior developers, junior developers, and test automation. Spearheaded the implementation of HackerRank screening assessments to standardize technical recruiting.
     *   **The Practical Result** : Successfully maintained release schedules across all four sub-applications, accelerated onboarding times for junior developers, and unblocked struggling team members to meet contract velocity standards.
 
 *   **July 30, 2026 | Transition Static Agency Filters to Cached API Store**
@@ -541,3 +542,18 @@ This log contains the complete chronological transaction history of Aaron Wagner
     *   **The Engineering Solution** : Refactored the layout footer buttons to bind dynamically to the chosen state transition. If returning a case, the button dynamically updates to display "Return with comments," opening an appropriate validation prompt.
     *   **The Practical Result** : Improved user workflow safety by ensuring action buttons explicitly match the executed state transition.
 
+---
+
+## Personal Projects
+
+*   **2026 | Ask Jeebes, an AI Portfolio Concierge (this site)**
+    *   **Technical Context** : Next.js App Router, React 19, strict TypeScript, Tailwind CSS v4, Gemini API (structured JSON output), Vitest, axe-core, GitHub Actions, Vercel.
+    *   **The Problem** : A resume can't answer follow-up questions, and as a Vue specialist Aaron wanted a public, working example of React and AI integration that employers could both use and read.
+    *   **The Engineering Solution** : Built a chat where a butler persona answers from this resume, with the model choosing which visual panel to show from a fixed list so the visuals can never show invented data. Added model fallback, request limits, an accessibility test in CI, and a View code mode that shows each component's TypeScript source on the page.
+    *   **The Practical Result** : A live portfolio piece that demonstrates React, AI integration and accessibility work in one place, with its source open for review.
+
+*   **AI-Assisted Engineering Practice**
+    *   **Technical Context** : Claude Code, Gemini CLI, OpenCode, several LLMs.
+    *   **The Problem** : Coding agents are only as useful as the context and guardrails they are given.
+    *   **The Engineering Solution** : Works with several coding agents and models, and writes agent skills, custom agents, custom commands and guided workflows that give agents project conventions and repeatable steps.
+    *   **The Practical Result** : Hands-on experience shaping how agents work in a codebase, including the work on this site.
