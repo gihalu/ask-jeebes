@@ -8,13 +8,27 @@ import { isWidgetId, WIDGET_IDS, type ChatResponse } from "@/lib/chat-types";
 
 const RESUME_PATH = path.join(process.cwd(), "src", "data", "public-resume.md");
 
-/** Models to try, in order. GEMINI_MODEL in the environment goes first. */
-const CANDIDATE_MODELS = [
-  process.env.GEMINI_MODEL,
-  "gemini-3.7-flash",
-  "gemini-3.5-flash",
-  "gemini-flash-latest",
-].filter((name): name is string => Boolean(name));
+/**
+ * The SDK defaults to the v1 API, which doesn't serve aliases such as
+ * gemini-flash-latest or newer models. Google's own generateContent samples
+ * use v1beta, so pin it here.
+ */
+export const GEMINI_API_VERSION = "v1beta";
+
+/**
+ * Models to try, in order, taken from the stable list at
+ * https://ai.google.dev/gemini-api/docs/models. GEMINI_MODEL in the
+ * environment goes first, and the "latest" alias is the last resort.
+ */
+export function candidateModels(override = process.env.GEMINI_MODEL) {
+  const models = [
+    override?.trim(),
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    "gemini-flash-latest",
+  ].filter((name): name is string => Boolean(name));
+  return [...new Set(models)];
+}
 
 const PERSONA = `
 You are "Jeebes", an impeccably polite, witty, concise, and slightly formal digital butler.
@@ -73,6 +87,13 @@ function getSystemPrompt(): Promise<string> {
   return systemPromptPromise;
 }
 
+function describeError(error: unknown): string {
+  if (error && typeof error === "object" && "status" in error) {
+    return `HTTP ${String((error as { status: unknown }).status)}`;
+  }
+  return error instanceof Error ? error.message : String(error);
+}
+
 function reply(
   text: string,
   status = 200,
@@ -106,11 +127,12 @@ export async function POST(req: Request) {
     );
   }
 
-  const ai = new GoogleGenAI({ apiKey });
+  const ai = new GoogleGenAI({ apiKey, apiVersion: GEMINI_API_VERSION });
   const systemInstruction = await getSystemPrompt();
   const contents = toGeminiContents(validation.messages);
 
-  for (const modelName of CANDIDATE_MODELS) {
+  const failures: string[] = [];
+  for (const modelName of candidateModels()) {
     try {
       const response = await ai.models.generateContent({
         model: modelName,
@@ -132,8 +154,12 @@ export async function POST(req: Request) {
       );
     } catch (error) {
       console.warn(`Model "${modelName}" failed:`, error);
+      failures.push(`${modelName}: ${describeError(error)}`);
     }
   }
+
+  // One line that names every model tried, so the cause is easy to spot in logs.
+  console.error(`All Gemini models failed. ${failures.join(" | ")}`);
 
   return reply(
     "Pray forgive the unexpected intrusion of a minor technical malfunction. Do try me again in a moment.",
