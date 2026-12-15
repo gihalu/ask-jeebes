@@ -1,4 +1,4 @@
-import { GoogleGenAI, Type, type Schema } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel, Type, type Schema } from "@google/genai";
 import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
@@ -30,7 +30,14 @@ export const GEMINI_API_VERSION = "v1beta";
 export const MODEL_TIMEOUT_MS = 10_000;
 
 /** How long a visitor waits in total before Jeebes gives up. */
-export const TOTAL_BUDGET_MS = 25_000;
+export const TOTAL_BUDGET_MS = 30_000;
+
+/**
+ * Flash models think at "medium" by default, which over the whole resume
+ * can run past the deadline (Gemini answers 504). Looking facts up in a
+ * resume needs little reasoning, and every Flash model accepts "low".
+ */
+export const THINKING_LEVEL = ThinkingLevel.LOW;
 
 /**
  * After every model fails, skip Gemini for this long and answer from the
@@ -221,6 +228,7 @@ export async function POST(req: Request) {
         contents,
         config: {
           httpOptions: { timeout: MODEL_TIMEOUT_MS },
+          thinkingConfig: { thinkingLevel: THINKING_LEVEL },
           systemInstruction,
           responseMimeType: "application/json",
           responseSchema: RESPONSE_SCHEMA,

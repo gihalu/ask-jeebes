@@ -23,6 +23,7 @@ const {
   GEMINI_API_VERSION,
   MODEL_TIMEOUT_MS,
   OUTAGE_COOLDOWN_MS,
+  THINKING_LEVEL,
   TOTAL_BUDGET_MS,
 } = await import("./route");
 const { PREPARED_ANSWERS, UNAVAILABLE_REPLY } =
@@ -126,6 +127,17 @@ describe("POST /api/chat", () => {
         httpOptions: { timeout: MODEL_TIMEOUT_MS },
       }),
     );
+  });
+
+  it("asks for low thinking, so answers come back inside the deadline", async () => {
+    generateContent.mockResolvedValue({ text: JSON.stringify({ text: "Hi" }) });
+
+    await POST(chatRequest(question));
+
+    expect(THINKING_LEVEL).toBe("LOW");
+    expect(generateContent.mock.calls[0][0].config.thinkingConfig).toEqual({
+      thinkingLevel: "LOW",
+    });
   });
 
   it("tries each model in order until one answers", async () => {
