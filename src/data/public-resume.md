@@ -8,14 +8,16 @@ This document is a highly detailed, un-summarized chronological technical knowle
 
 ## Technical Stack Overview
 
-- **Languages:** TypeScript (Strict Mode), JavaScript (ES6+), HTML5, CSS3, SCSS, PowerShell, SQL, C#, VB Script, VBA.
-- **Frontend Ecosystem:** Vue 3 (Composition API, `<script setup>`), Pinia (Setup Stores), Vue 2, Vue Router, Angular (v2-v11), Angular CLI, React (active contract delivery), Svelte (v4/v5, prototype only, not shipped to production), Storybook, Vite, Webpack, single-spa, System.js, Reka UI (Headless), Element Plus.
-- **AI-Assisted Engineering:** Claude Code, Gemini CLI, OpenCode; experience across several LLMs; authoring agent skills, custom agents, custom commands and guided workflows for coding agents; LLM API integration (Cerebras and Gemini) with structured output and model fallback (this portfolio site).
-- **Backend & APIs:** Nest.js, Node.js, GraphQL, OpenAPI / Swagger, REST APIs, WebSockets, OAuth 2.0, OpenID Connect.
-- **Databases & Analytics:** PostgreSQL, SQL Server (SSMS), Teradata, MS Access, SSRS Report Builder, Adobe Experience Cloud (Launch, Analytics, Debugger).
-- **Testing & Quality:** Cypress (E2E testing, mock response mapping), Histoire (Component Playbooks), Vitest, Jest.
-- **Design & UI/UX Tools:** Figma, Custom Component Prototyping, Usability Auditing, WCAG/Section 508 Accessibility Compliance.
-- **DevOps & Pipelines:** GitLab CI/CD, Pipeline Sharding, Jenkins, Bitbucket, Git, Nexus, Webpack/Vite asset optimization.
+_Each skill below names, in parentheses, where Aaron used it, going by the employer sections further down. "No specific role listed" means these details don't tie that skill to any one employer, so it must not be credited to one._
+
+- **Languages:** TypeScript, strict mode (Enlighten, BMW Financial Services, this site); JavaScript ES6+ (Verizon Wireless with jQuery, BMW Financial Services, Enlighten); HTML5 (Verizon Wireless, BMW Manufacturing, Enlighten); CSS3 (Verizon Wireless, Enlighten); SCSS (BMW Manufacturing, Enlighten); PowerShell (Dovetail Insurance, MAU @ BMW); SQL (Verizon Wireless, Dovetail Insurance, BMW Financial Services); C# (Dovetail Insurance, BMW Financial Services); VB Script (Dovetail Insurance); VBA (Verizon Wireless).
+- **Frontend Ecosystem:** Vue 3 with the Composition API and `<script setup>` (Enlighten); Pinia setup stores (Enlighten); Vue 2 (BMW Manufacturing, and Enlighten before its move to Vue 3); Vue Router (Enlighten); Angular v2-v11 and Angular CLI (BMW Financial Services); React (Enlighten in active contract delivery, and this site); Svelte v4/v5 (Enlighten, prototype only, not shipped to production); Storybook (BMW Financial Services); Vite (Enlighten); Webpack (BMW Financial Services, Enlighten); single-spa and System.js (BMW Financial Services); Reka UI (Headless) and Element Plus (no specific role listed).
+- **AI-Assisted Engineering:** Claude Code, Gemini CLI, OpenCode and experience across several LLMs, plus authoring agent skills, custom agents, custom commands and guided workflows for coding agents (Personal Projects: Aaron's own AI-assisted engineering practice); AI developer playbooks and tech talks on AI engineering agents (Enlighten); LLM API integration with Cerebras and Gemini, structured output and model fallback (this site, a personal project).
+- **Backend & APIs:** Nest.js API gateway with GraphQL, and its OAuth 2.0 sign-in with WebEAM Next over OpenID Connect (BMW Manufacturing); REST APIs and keeping models in step with a Swagger API specification (Enlighten); Node.js scripts (Enlighten); OpenAPI and WebSockets (no specific role listed).
+- **Databases & Analytics:** SQL Server (Dovetail Insurance, BMW Financial Services); SSMS and SSRS Report Builder (Dovetail Insurance); Teradata and MS Access (Verizon Wireless); Adobe Experience Cloud: Launch, Analytics and Debugger (BMW Financial Services); PostgreSQL (no specific role listed).
+- **Testing & Quality:** Cypress E2E testing (BMW Financial Services, Enlighten), including mock response mapping (Enlighten); Histoire component playbooks (Enlighten); Vitest (this site); Jest (no specific role listed).
+- **Design & UI/UX Tools:** Figma (BMW Manufacturing, BMW Financial Services, Enlighten); custom component prototyping, usability auditing and WCAG accessibility (Enlighten); Section 508 accessibility compliance (no specific role listed).
+- **DevOps & Pipelines:** GitLab CI/CD and pipeline sharding (Enlighten); Jenkins and Bitbucket (BMW Financial Services); Git (BMW Manufacturing); Webpack/Vite asset optimization (Enlighten, with Webpack also at BMW Financial Services); Nexus (no specific role listed).
 - **Certifications:**
   - CompTIA Security+ ce (Active: July 01, 2024 – July 01, 2027)
   - Certified ScrumMaster (CSM) (Credential ID: 155085)

@@ -143,6 +143,19 @@ describe("POST /api/chat", () => {
     });
   });
 
+  it("tells the model where each skill was used and not to guess an employer", async () => {
+    generateContent.mockResolvedValue({ text: JSON.stringify({ text: "Hi" }) });
+
+    await POST(chatRequest(question));
+
+    const prompt: string =
+      generateContent.mock.calls[0][0].config.systemInstruction;
+    expect(prompt).toContain("Never move work from one employer to another");
+    expect(prompt).toMatch(
+      /Nest\.js API gateway with GraphQL, and its OAuth 2\.0 sign-in with WebEAM Next over OpenID Connect \(BMW Manufacturing\)/,
+    );
+  });
+
   it("tries each model in order until one answers", async () => {
     generateContent
       .mockRejectedValueOnce(Object.assign(new Error("gone"), { status: 404 }))
