@@ -24,6 +24,7 @@ const PLACES = [
   "Enlighten",
   "BMW Financial Services",
   "BMW Manufacturing",
+  "BMW",
   "MAU @ BMW",
   "Dovetail Insurance",
   "Verizon Wireless",
