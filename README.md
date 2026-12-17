@@ -86,9 +86,13 @@ Then open http://localhost:3000.
 | `CEREBRAS_API_KEY` | No       | Key for the first-choice model. Cerebras gives a free key; see [its docs](https://inference-docs.cerebras.ai). Leave it unset to use Gemini alone. |
 | `CEREBRAS_MODEL`   | No       | Another Cerebras model's id. Defaults to `gpt-oss-120b`.                                                                                           |
 
+## Visitor analytics
+
+The root layout loads [Vercel Web Analytics](https://vercel.com/docs/analytics) (`@vercel/analytics`). It sends nothing until Analytics is enabled in the Vercel project's **Analytics** tab, and it skips local development. Visits are counted from the first deploy after it's enabled; the Analytics tab then shows visitors, page views, referrers, countries and devices.
+
 ## Stack
 
-Next.js (App Router) · React 19 · TypeScript (strict) · Tailwind CSS · Motion · gpt-oss-120b on Cerebras, with Gemini via `@google/genai` as the backup · deployed on Vercel
+Next.js (App Router) · React 19 · TypeScript (strict) · Tailwind CSS · Motion · gpt-oss-120b on Cerebras, with Gemini via `@google/genai` as the backup · deployed on Vercel with Web Analytics
 
 ## Scripts
 
